@@ -252,7 +252,10 @@ class Divoom:
                 conn += bytearray.fromhex(self.mac.replace(':', ''))
                 self.socket.sendall(bytes(conn))
 
-            self.socket.shutdown(socket.SHUT_RDWR)
+                self.socket.shutdown(socket.SHUT_WR)
+                while self.socket.recv(1024): pass
+            else:
+                self.socket.shutdown(socket.SHUT_RDWR)
         except Exception:
             pass
         finally:

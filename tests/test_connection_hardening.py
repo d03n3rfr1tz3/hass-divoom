@@ -338,9 +338,45 @@ def test_connect_and_disconnect_host_mode_send_expected_handshake_bytes(monkeypa
         bytes([0x69, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x01])
     ]
 
+    del fake.calls[:]
     device.disconnect()
 
-    assert fake.sent_messages[-1] == bytes([0x96, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66])
+    assert fake.calls == [
+        ("sendall", bytes([0x96, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66])),
+        ("shutdown", socket.SHUT_WR),
+        ("recv",),
+        ("close",),
+    ]
+    assert device.socket is None
+
+
+def test_disconnect_host_mode_reaches_the_proxy_despite_unread_replies():
+    """Unread replies would turn close() into a reset, and the proxy drops a
+    statement still queued when the reset arrives. The disconnect statement
+    therefore goes out with a regular end of stream behind it."""
+    device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66")
+    server_sock, client_sock = socket.socketpair()
+    client_sock.settimeout(3)
+    device.socket = client_sock
+
+    server_sock.sendall(b"\x01unread reply\x02" * 64)
+
+    received = []
+    def proxy():
+        try:
+            while data := server_sock.recv(1024):
+                received.append(data)
+            server_sock.shutdown(socket.SHUT_WR)
+        except ConnectionResetError:
+            received.append(b"reset")
+    thread = threading.Thread(target=proxy, daemon=True)
+    thread.start()
+
+    device.disconnect()
+    thread.join(timeout=5)
+    server_sock.close()
+
+    assert b"".join(received) == bytes([0x96, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66])
     assert device.socket is None
 
 

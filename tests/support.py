@@ -80,7 +80,11 @@ class FakeSocket:
         return len(data)
 
     def shutdown(self, how):
-        self._record("shutdown")
+        self._record("shutdown", how)
+
+    def recv(self, *_args):
+        self._record("recv")
+        return b""
 
     def close(self):
         self._record("close")
@@ -167,6 +171,8 @@ def _serve_forever(sock: socket.socket, responder) -> None:
         while True:
             data = sock.recv(65536)
             if not data:
+                # the proxy closes its side once the client is done
+                sock.shutdown(socket.SHUT_WR)
                 break
             if responder is None:
                 continue
