@@ -57,6 +57,7 @@ PARAM_VOLUME7 = 'volume7'
 PARAM_VOLUME8 = 'volume8'
 PARAM_BACKGROUND = 'background'
 PARAM_SIZE = 'size'
+PARAM_SPEED = 'speed'
 
 PARAM_SLEEPMODE = 'sleepmode'
 PARAM_TIME = 'time'
@@ -510,8 +511,9 @@ class DivoomNotificationService(BaseNotificationService):
                         return False
                 size = data.get(PARAM_SIZE)
                 time = data.get(PARAM_TIME)
+                speed = data.get(PARAM_SPEED)
                 color1, color2 = self._resolve_colors(data)
-                self._device.show_text(text, font_path, size=size, time=time, color1=color1, color2=color2)
+                self._device.show_text(text, font_path, size=size, time=time, color1=color1, color2=color2, speed=speed)
 
             elif mode == "timer":
                 value = data.get(PARAM_VALUE)

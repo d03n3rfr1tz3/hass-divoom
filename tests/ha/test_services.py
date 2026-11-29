@@ -372,19 +372,19 @@ DISPATCH_CASES = [
     ),
     (
         "text",
-        {"text": "Hi Divoom", "font": "divoom.ttf", "size": 16, "time": 100,
+        {"text": "Hi Divoom", "font": "divoom.ttf", "size": 16, "time": 100, "speed": 20,
          "foreground_color": [250, 0, 0], "background_color": [0, 0, 0]},
-        {"text": "Hi Divoom", "font": "divoom.ttf", "size": 16, "time": 100,
+        {"text": "Hi Divoom", "font": "divoom.ttf", "size": 16, "time": 100, "speed": 20,
          "color": [[250, 0, 0], [0, 0, 0]]},
         "show_text", ("Hi Divoom", os.path.join("fonts", "divoom.ttf")),
-        {"size": 16, "time": 100, "color1": [250, 0, 0], "color2": [0, 0, 0]},
+        {"size": 16, "time": 100, "color1": [250, 0, 0], "color2": [0, 0, 0], "speed": 20},
     ),
     (
         "text",
         {"text": "Hi Divoom", "background_color": [0, 0, 0]},
         {"text": "Hi Divoom", "color": [None, [0, 0, 0]]},
         "show_text", ("Hi Divoom", None),
-        {"size": None, "time": None, "color1": None, "color2": [0, 0, 0]},
+        {"size": None, "time": None, "color1": None, "color2": [0, 0, 0], "speed": None},
     ),
     ("design", {"number": 2}, {"number": 2}, "show_design", (), {"number": 2}),
     ("effects", {"number": 2}, {"number": 2}, "show_effects", (), {"number": 2}),
@@ -1254,3 +1254,12 @@ def _flatten(node, prefix=""):
         else:
             keys.add(name)
     return keys
+
+
+def test_text_stops_at_255_characters():
+    """The scrolling text of the LED editor counts its characters in a byte."""
+    schema = SERVICE_SCHEMAS["text"]
+    schema({CONF_DEVICE: "divoom_test", "text": "x" * 255})
+
+    with pytest.raises(vol.Invalid):
+        schema({CONF_DEVICE: "divoom_test", "text": "x" * 256})

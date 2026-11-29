@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Texto",
-      "description": "Muestra texto como animación desplazable en un dispositivo Divoom. Un texto largo o una fuente ancha puede que no quepa en el límite de unos 60 fotogramas.",
+      "description": "Muestra texto desplazable en un dispositivo Divoom. Todos los dispositivos excepto el Aurabox, el Timebox Mini, el MiniToo, el Tiivoo 2 y el FlowToo desplazan el texto por sí mismos, hasta 255 caracteres. Los campos del texto clásico lo muestran en cambio como animación, donde un texto largo o una fuente ancha puede que no quepa en el límite de unos 60 fotogramas.",
       "fields": {
         "device": {
           "name": "Dispositivo",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Texto",
-          "description": "El texto que se animará."
+          "description": "El texto que se desplazará, hasta 255 caracteres."
         },
         "font": {
           "name": "Fuente",
@@ -312,7 +312,11 @@
         },
         "time": {
           "name": "Tiempo por fotograma",
-          "description": "El tiempo en milisegundos entre cada fotograma. De forma predeterminada, 100 ms por fotograma."
+          "description": "El tiempo en milisegundos entre cada fotograma del texto clásico. Tiene prioridad sobre la velocidad."
+        },
+        "speed": {
+          "name": "Velocidad",
+          "description": "La velocidad de desplazamiento entre 1 y 30. De forma predeterminada, 15 para el texto que desplaza el dispositivo y 20 para el texto clásico."
         },
         "foreground_color": {
           "name": "Color del texto",
@@ -320,7 +324,13 @@
         },
         "background_color": {
           "name": "Color de fondo",
-          "description": "El color del fondo. Negro de forma predeterminada."
+          "description": "El color del fondo. Negro de forma predeterminada. El texto que desplaza el dispositivo aparece en el color de fondo invertido."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Texto clásico",
+          "description": "Muestra el texto como animación, en todos los dispositivos. Cada uno de estos campos selecciona el texto clásico."
         }
       }
     },

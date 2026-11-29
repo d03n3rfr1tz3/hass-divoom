@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Text",
-      "description": "Zobrazí text jako posouvající se animaci na zařízení Divoom. Delší text nebo široké písmo se nemusí vejít do limitu přibližně 60 snímků.",
+      "description": "Zobrazí posouvající se text na zařízení Divoom. Všechna zařízení kromě Aurabox, Timebox Mini, MiniToo, Tiivoo 2 a FlowToo posouvají text sama, až 255 znaků. Pole klasického textu jej místo toho vykreslí jako animaci, do jejíhož limitu přibližně 60 snímků se delší text nebo široké písmo nemusí vejít.",
       "fields": {
         "device": {
           "name": "Zařízení",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Text",
-          "description": "Text, který se má animovat."
+          "description": "Text, který se má posouvat, až 255 znaků."
         },
         "font": {
           "name": "Písmo",
@@ -312,7 +312,11 @@
         },
         "time": {
           "name": "Čas snímku",
-          "description": "Čas v milisekundách mezi jednotlivými snímky. Ve výchozím nastavení 100 ms na snímek."
+          "description": "Čas v milisekundách mezi jednotlivými snímky klasického textu. Má přednost před rychlostí."
+        },
+        "speed": {
+          "name": "Rychlost",
+          "description": "Rychlost posouvání mezi 1 a 30. Ve výchozím nastavení 15 u textu, který posouvá zařízení, a 20 u klasického textu."
         },
         "foreground_color": {
           "name": "Barva textu",
@@ -320,7 +324,13 @@
         },
         "background_color": {
           "name": "Barva pozadí",
-          "description": "Barva pozadí. Ve výchozím nastavení černá."
+          "description": "Barva pozadí. Ve výchozím nastavení černá. Text, který posouvá zařízení, se zobrazí v invertované barvě pozadí."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Klasický text",
+          "description": "Vykreslí text jako animaci, na všech zařízeních. Každé z těchto polí vybere klasický text."
         }
       }
     },

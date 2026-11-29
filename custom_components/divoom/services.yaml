@@ -145,17 +145,6 @@ text:
       example: "Hi Divoom"
       selector:
         text:
-    font:
-      example: "divoom.ttf"
-      selector:
-        text:
-    size:
-      example: 16
-      selector:
-        number:
-          min: 1
-          unit_of_measurement: px
-          mode: box
     time:
       example: 100
       selector:
@@ -164,14 +153,35 @@ text:
           max: 65535
           unit_of_measurement: ms
           mode: box
-    foreground_color:
-      example: [250, 0, 0]
+    speed:
+      example: 15
       selector:
-        color_rgb:
+        number:
+          min: 1
+          max: 30
+          mode: slider
     background_color:
       example: [0, 0, 0]
       selector:
         color_rgb:
+    classic:
+      collapsed: false
+      fields:
+        font:
+          example: "divoom.ttf"
+          selector:
+            text:
+        size:
+          example: 16
+          selector:
+            number:
+              min: 1
+              unit_of_measurement: px
+              mode: box
+        foreground_color:
+          example: [250, 0, 0]
+          selector:
+            color_rgb:
 
 design:
   fields:

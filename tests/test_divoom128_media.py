@@ -361,10 +361,10 @@ def test_frames_are_quantized():
 LONG_TEXT = " ".join(["Divoom"] * 40)
 
 
-def _run_show_text(text, time=None):
+def _run_show_text(text, time=None, speed=None):
     device, recorder, server_sock = make_connected_device(MiniToo, responder=media_responder)
     try:
-        device.show_text(text, None, time=time)
+        device.show_text(text, None, time=time, speed=speed)
     finally:
         device.disconnect()
         server_sock.close()
@@ -395,4 +395,11 @@ def test_long_text_scrolls_vertically():
 
 def test_long_text_time_sets_speed():
     _, speed, _, _ = _decoded_frames(_run_show_text(LONG_TEXT, time=40))
+    assert speed == 40
+
+
+def test_long_text_speed_sets_the_frame_time_unless_time_is_set():
+    _, speed, _, _ = _decoded_frames(_run_show_text(LONG_TEXT, speed=20))
+    assert speed == 50
+    _, speed, _, _ = _decoded_frames(_run_show_text(LONG_TEXT, time=40, speed=20))
     assert speed == 40

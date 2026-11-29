@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Text",
-      "description": "Shows text as a scrolling animation on a Divoom device. A longer text or a wide font might not fit into the frame limitation of ~60 frames.",
+      "description": "Shows scrolling text on a Divoom device. All devices except the Aurabox, Timebox Mini, MiniToo, Tiivoo 2 and FlowToo scroll the text on their own, up to 255 characters. The fields of the classic text render it as an animation instead, where a longer text or a wide font might not fit into the frame limitation of ~60 frames.",
       "fields": {
         "device": {
           "name": "Device",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Text",
-          "description": "The text that will be animated."
+          "description": "The text that will be scrolled, up to 255 characters."
         },
         "font": {
           "name": "Font",
@@ -312,7 +312,11 @@
         },
         "time": {
           "name": "Frame time",
-          "description": "The time in milliseconds between each frame. Defaults to 100ms per frame."
+          "description": "The time in milliseconds between each frame of the classic text. Overrides the speed."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "The scrolling speed between 1 and 30. Defaults to 15 for the text scrolled by the device and to 20 for the classic text."
         },
         "foreground_color": {
           "name": "Text color",
@@ -320,7 +324,13 @@
         },
         "background_color": {
           "name": "Background color",
-          "description": "The color of the background. Defaults to black."
+          "description": "The color of the background. Defaults to black. Text scrolled by the device shows in the inverted background color."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Classic text",
+          "description": "Renders the text as an animation, on all devices. Each of these fields selects the classic text."
         }
       }
     },

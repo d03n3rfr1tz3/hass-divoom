@@ -3,6 +3,7 @@
 import datetime, errno, itertools, logging, math, os, re, select, socket, time
 from PIL import Image, ImageDraw, ImageFont
 
+MARQUEE_FONT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fonts", "divoom.ttf")
 TEMPERATURE_PATTERN = re.compile(r"^\s*(-?\d+(?:[.,]\d+)?)?\s*°?\s*([CF])?\s*$", re.IGNORECASE)
 
 def _sdp_rfcomm_channel(data):
@@ -75,8 +76,12 @@ class Divoom:
         "set memorial": 0x54,
         "set temp": 0x5f,
         "set radio frequency": 0x61,
+        "set movie frame": 0x6c,
+        "set movie play": 0x6e,
         "set tool": 0x72,
         "set brightness": 0x74,
+        "set led font": 0x7c,
+        "set led word": 0x86,
         "set game keypress": 0x88,
         "set gif": 0x8b,
         "set game": 0xa0,
@@ -92,6 +97,7 @@ class Divoom:
     }
 
     escapePayload = False
+    native_text = False
     senddelay = 0
     lastsend = 0
     maxframes = 60
@@ -550,12 +556,12 @@ class Divoom:
         
         return self.encode_frames(decoded, needsFlags)
     
-    def process_text(self, text, font, size=None, time=None, color1=None, color2=None):
+    def process_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None):
         if color1 is None or len(color1) < 3: color1 = [0xff, 0xff, 0xff]
         if color2 is None or len(color2) < 3: color2 = [0x01, 0x01, 0x01]
 
         decoded = []
-        picture_time = 50
+        picture_time = 50 if speed is None else int(1000 / speed)
         text_margin = 0 if size is None else int((self.screensize - size) / 2)
         text_speed_fast = int(math.ceil(self.screensize / 4))
         text_speed_medium = int(math.ceil(self.screensize / 8))
@@ -982,10 +988,62 @@ class Divoom:
     def show_temperature(self, value=None, color=None):
         self.unsupported("the temperature mode")
 
-    def show_text(self, text, font, size=None, time=None, color1=None, color2=None):
-        """Show scrolling text on the Divoom device"""
-        frames, framesCount = self.process_text(text, font, size=size, time=time, color1=color1, color2=color2)
+    def show_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None):
+        """Show scrolling text on the Divoom device. Without font, size and text color,
+        devices with native_text scroll it on their own."""
+        if len(text) > 255:
+            self.logger.warning("{0}: text has {1} characters, keeping 255".format(self.type, len(text)))
+            text = text[:255]
+        if speed is not None: speed = min(30, max(1, int(speed))) # notify skips the schema
+        if self.native_text and font is None and size is None and color1 is None:
+            return self.show_marquee(text, color=color2, speed=speed)
+        frames, framesCount = self.process_text(text, font, size=size, time=time, color1=color1, color2=color2, speed=speed)
         return self.send_frames(frames, framesCount)
+
+    def show_marquee(self, text, color=None, speed=None):
+        """Show text with the scrolling text of the LED editor. The device draws and scrolls
+        the text itself, inverted over a background of one color."""
+        if color is None or len(color) < 3: color = [0x00, 0x00, 0x00]
+        if speed is None: speed = 15
+        text = "".join(char if ord(char) <= 0xffff else " " for char in text) # one UTF-16 unit per char
+        units = list(text.encode("utf-16-le"))
+        fnt = ImageFont.truetype(MARQUEE_FONT, 16)
+        count = len(text)
+
+        self.send_command("set movie play", [0x01], skipRead=True)
+        for offset in range(0, count + 1, 5): # a count divisible by 5 ends with an empty packet
+            chars = range(offset, min(offset + 5, count))
+            args = [count, offset, len(chars)]
+            for index in chars:
+                args += units[index * 2:index * 2 + 2] + self.process_glyph(text[index], fnt)
+            self.send_command("set led font", args, skipRead=True)
+            self.pause_marquee()
+        self.send_command("set led word", [0x01, count] + units, skipRead=True)
+        self.pause_marquee()
+        self.send_command("set led word", [0x00, speed], skipRead=True)
+
+        frame, length = self.make_frame(self.process_frame([0] * 256, [color], 1, 2, 0x43, False)) # framesCount 2 keeps the time
+        result = self.send_command("set movie frame", [0x00, 0x00] + list(length.to_bytes(2, byteorder='little')) + frame, skipRead=True)
+        if not result:
+            raise OSError(errno.ENOTCONN, "{0}: frame not sent".format(self.type))
+        return result
+
+    def pause_marquee(self):
+        """The app waits 40ms after glyphs and text, a longer senddelay waits anyway"""
+        if self.senddelay < 0.04: time.sleep(0.04)
+
+    def process_glyph(self, char, font):
+        """Render char into a 16x16 cell, packed as 16 columns of LE16 with bit 0 at the top"""
+        with Image.new("1", (16, 16)) as img:
+            drw = ImageDraw.Draw(img)
+            drw.fontmode = "1"
+            drw.text((0, -1), char, font=font, fill=1)
+            pix = img.load()
+            result = []
+            for x in range(16):
+                column = sum(1 << y for y in range(16) if pix[x, y])
+                result += column.to_bytes(2, byteorder='little')
+        return result
 
     def show_timer(self, value=None):
         """Show timer tool on the Divoom device"""

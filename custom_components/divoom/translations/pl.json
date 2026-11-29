@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Tekst",
-      "description": "Wyświetla tekst jako przewijaną animację na urządzeniu Divoom. Dłuższy tekst lub szeroka czcionka mogą nie zmieścić się w limicie około 60 klatek.",
+      "description": "Wyświetla przewijany tekst na urządzeniu Divoom. Wszystkie urządzenia oprócz Aurabox, Timebox Mini, MiniToo, Tiivoo 2 i FlowToo przewijają tekst samodzielnie, do 255 znaków. Pola klasycznego tekstu renderują go zamiast tego jako animację, w której dłuższy tekst lub szeroka czcionka mogą nie zmieścić się w limicie około 60 klatek.",
       "fields": {
         "device": {
           "name": "Urządzenie",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Tekst",
-          "description": "Tekst, który zostanie zanimowany."
+          "description": "Tekst, który będzie przewijany, do 255 znaków."
         },
         "font": {
           "name": "Czcionka",
@@ -312,7 +312,11 @@
         },
         "time": {
           "name": "Czas klatki",
-          "description": "Czas w milisekundach między kolejnymi klatkami. Domyślnie 100 ms na klatkę."
+          "description": "Czas w milisekundach między kolejnymi klatkami klasycznego tekstu. Ma pierwszeństwo przed prędkością."
+        },
+        "speed": {
+          "name": "Prędkość",
+          "description": "Prędkość przewijania od 1 do 30. Domyślnie 15 dla tekstu przewijanego przez urządzenie i 20 dla klasycznego tekstu."
         },
         "foreground_color": {
           "name": "Kolor tekstu",
@@ -320,7 +324,13 @@
         },
         "background_color": {
           "name": "Kolor tła",
-          "description": "Kolor tła. Domyślnie czarny."
+          "description": "Kolor tła. Domyślnie czarny. Tekst przewijany przez urządzenie pojawia się w odwróconym kolorze tła."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Klasyczny tekst",
+          "description": "Renderuje tekst jako animację, na wszystkich urządzeniach. Każde z tych pól wybiera klasyczny tekst."
         }
       }
     },

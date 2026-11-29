@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Tekst",
-      "description": "Toont tekst als schuivende animatie op een Divoom-apparaat. Een langere tekst of een breed lettertype past mogelijk niet binnen de limiet van ongeveer 60 frames.",
+      "description": "Toont schuivende tekst op een Divoom-apparaat. Alle apparaten behalve de Aurabox, de Timebox Mini, de MiniToo, de Tiivoo 2 en de FlowToo laten de tekst zelf schuiven, tot 255 tekens. De velden van de klassieke tekst tonen hem in plaats daarvan als animatie, waarbij een langere tekst of een breed lettertype mogelijk niet binnen de limiet van ongeveer 60 frames past.",
       "fields": {
         "device": {
           "name": "Apparaat",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Tekst",
-          "description": "De tekst die geanimeerd wordt."
+          "description": "De tekst die moet schuiven, tot 255 tekens."
         },
         "font": {
           "name": "Lettertype",
@@ -312,7 +312,11 @@
         },
         "time": {
           "name": "Framewisseltijd",
-          "description": "De tijd in milliseconden tussen elk frame. Standaard 100 ms per frame."
+          "description": "De tijd in milliseconden tussen elk frame van de klassieke tekst. Gaat voor de snelheid."
+        },
+        "speed": {
+          "name": "Snelheid",
+          "description": "De schuifsnelheid tussen 1 en 30. Standaard 15 voor tekst die het apparaat zelf laat schuiven en 20 voor de klassieke tekst."
         },
         "foreground_color": {
           "name": "Tekstkleur",
@@ -320,7 +324,13 @@
         },
         "background_color": {
           "name": "Achtergrondkleur",
-          "description": "De kleur van de achtergrond. Standaard zwart."
+          "description": "De kleur van de achtergrond. Standaard zwart. Tekst die het apparaat zelf laat schuiven, verschijnt in de omgekeerde achtergrondkleur."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Klassieke tekst",
+          "description": "Toont de tekst als animatie, op alle apparaten. Elk van deze velden kiest de klassieke tekst."
         }
       }
     },

@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Texte",
-      "description": "Affiche du texte sous forme d'animation défilante sur un appareil Divoom. Un texte long ou une police large risque de ne pas tenir dans la limite d'environ 60 images.",
+      "description": "Affiche un texte défilant sur un appareil Divoom. Tous les appareils sauf l'Aurabox, le Timebox Mini, le MiniToo, le Tiivoo 2 et le FlowToo font défiler le texte eux-mêmes, jusqu'à 255 caractères. Les champs du texte classique le rendent plutôt sous forme d'animation, où un texte long ou une police large risque de ne pas tenir dans la limite d'environ 60 images.",
       "fields": {
         "device": {
           "name": "Appareil",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Texte",
-          "description": "Le texte qui sera animé."
+          "description": "Le texte qui défilera, jusqu'à 255 caractères."
         },
         "font": {
           "name": "Police",
@@ -312,7 +312,11 @@
         },
         "time": {
           "name": "Durée par image",
-          "description": "Le temps en millisecondes entre chaque image. Par défaut, 100 ms par image."
+          "description": "Le temps en millisecondes entre chaque image du texte classique. Prioritaire sur la vitesse."
+        },
+        "speed": {
+          "name": "Vitesse",
+          "description": "La vitesse de défilement entre 1 et 30. Par défaut, 15 pour le texte que l'appareil fait défiler et 20 pour le texte classique."
         },
         "foreground_color": {
           "name": "Couleur du texte",
@@ -320,7 +324,13 @@
         },
         "background_color": {
           "name": "Couleur d'arrière-plan",
-          "description": "La couleur de l'arrière-plan. Noir par défaut."
+          "description": "La couleur de l'arrière-plan. Noir par défaut. Le texte que l'appareil fait défiler apparaît dans la couleur d'arrière-plan inversée."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Texte classique",
+          "description": "Rend le texte sous forme d'animation, sur tous les appareils. Chacun de ces champs sélectionne le texte classique."
         }
       }
     },

@@ -4,6 +4,8 @@ from .divoom import Divoom
 
 class PixooMax(Divoom):
     """Class PixooMax encapsulates the Pixoo Max Bluetooth communication."""
+    native_text = True
+
     def __init__(self, adapter=None, host=None, mac=None, port=1, escapePayload=False, logger=None):
         self.type = "PixooMax"
         self.screensize = 32

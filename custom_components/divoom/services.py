@@ -39,6 +39,7 @@ from .notify import (
     PARAM_RAW,
     PARAM_SIZE,
     PARAM_SLEEPMODE,
+    PARAM_SPEED,
     PARAM_STREAMMODE,
     PARAM_TEMP,
     PARAM_TEXT,
@@ -150,11 +151,11 @@ SERVICE_SCHEMAS = {
     }),
     "text": vol.Schema({
         **TARGET_SCHEMA,
-        vol.Required(PARAM_TEXT): cv.string,
+        vol.Required(PARAM_TEXT): vol.All(cv.string, vol.Length(max=255)),
         vol.Optional(PARAM_FONT): cv.string,
-        # the font size goes to PIL, not into a byte, so there is nothing to cap
         vol.Optional(PARAM_SIZE): vol.All(vol.Coerce(int), vol.Range(min=1)),
         vol.Optional(PARAM_TIME): WORD,
+        vol.Optional(PARAM_SPEED): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
         vol.Optional(PARAM_FOREGROUND_COLOR): RGB,
         vol.Optional(PARAM_BACKGROUND_COLOR): RGB,
     }),

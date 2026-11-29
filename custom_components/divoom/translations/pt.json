@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Texto",
-      "description": "Mostra texto como animação deslizante num dispositivo Divoom. Um texto mais longo ou uma fonte larga pode não caber no limite de cerca de 60 fotogramas.",
+      "description": "Mostra texto deslizante num dispositivo Divoom. Todos os dispositivos exceto o Aurabox, o Timebox Mini, o MiniToo, o Tiivoo 2 e o FlowToo deslizam o texto por si próprios, até 255 caracteres. Os campos do texto clássico mostram-no em vez disso como animação, em que um texto mais longo ou uma fonte larga pode não caber no limite de cerca de 60 fotogramas.",
       "fields": {
         "device": {
           "name": "Dispositivo",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Texto",
-          "description": "O texto que será animado."
+          "description": "O texto que irá deslizar, até 255 caracteres."
         },
         "font": {
           "name": "Fonte",
@@ -312,7 +312,11 @@
         },
         "time": {
           "name": "Tempo por fotograma",
-          "description": "O tempo em milissegundos entre cada fotograma. Por predefinição, 100 ms por fotograma."
+          "description": "O tempo em milissegundos entre cada fotograma do texto clássico. Tem prioridade sobre a velocidade."
+        },
+        "speed": {
+          "name": "Velocidade",
+          "description": "A velocidade de deslizamento entre 1 e 30. Por predefinição, 15 para o texto que o dispositivo desliza e 20 para o texto clássico."
         },
         "foreground_color": {
           "name": "Cor do texto",
@@ -320,7 +324,13 @@
         },
         "background_color": {
           "name": "Cor de fundo",
-          "description": "A cor do fundo. Preto por predefinição."
+          "description": "A cor do fundo. Preto por predefinição. O texto que o dispositivo desliza aparece na cor de fundo invertida."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Texto clássico",
+          "description": "Mostra o texto como animação, em todos os dispositivos. Cada um destes campos seleciona o texto clássico."
         }
       }
     },

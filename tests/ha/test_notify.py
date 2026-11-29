@@ -154,7 +154,7 @@ def test_send_message_text_mode_splits_color_and_calls_show_text():
 
     assert result is True
     service._device.show_text.assert_called_once_with(
-        "hello", None, size=None, time=None, color1=[255, 0, 0], color2=[0, 255, 0]
+        "hello", None, size=None, time=None, color1=[255, 0, 0], color2=[0, 255, 0], speed=None
     )
 
 
@@ -241,7 +241,7 @@ def test_send_message_text_mode_without_font_still_calls_show_text():
 
     assert result is True
     service._device.show_text.assert_called_once_with(
-        "hello", None, size=None, time=None, color1=None, color2=None
+        "hello", None, size=None, time=None, color1=None, color2=None, speed=None
     )
 
 

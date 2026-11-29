@@ -4,6 +4,8 @@ from .divoom import Divoom
 
 class Tivoo(Divoom):
     """Class Tivoo encapsulates the Tivoo Bluetooth communication."""
+    native_text = True
+
     def __init__(self, adapter=None, host=None, mac=None, port=1, escapePayload=False, logger=None):
         self.type = "Tivoo"
         self.screensize = 16
