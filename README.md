@@ -665,16 +665,34 @@ data:
 ```
 
 #### MODE text
-Shows text as a scrolling animation. Font can be any TrueType or OpenType font installed on the system or placed into the `fonts`-folder. The following fonts are included: `arcade.ttf`, `arial.ttf`, `divoom.ttf`, `impact.ttf` and `pixelpowerline.ttf`. Be aware, that a longer text or wide font might not fit into the device's frame limit and then scrolls in bigger steps. The MiniToo, Tiivoo 2 and FlowToo show text as a still image instead, and scroll it vertically if it does not fit the screen.
+Shows scrolling text, up to 255 characters. It comes in two variants:
+
+* **Marquee:** The Pixoo, Pixoo Max, Backpack, Ditoo, Ditoo Mic, Timoo, Tivoo and Timebox scroll the text on their own, like the LED editor of the phone app. The text keeps scrolling however long it is, inverted over a background color or a background file. Its color cannot be chosen.
+* **Classic:** The integration renders the text into an animation, with your choice of font, size and colors, on every device. Font can be any TrueType or OpenType font installed on the system or placed into the `fonts`-folder. The following fonts are included: `arcade.ttf`, `arial.ttf`, `divoom.ttf`, `impact.ttf` and `pixelpowerline.ttf`. Be aware, that a longer text or wide font might not fit into the device's frame limit and then scrolls in bigger steps. The MiniToo, Tiivoo 2 and FlowToo show text as a still image instead, and scroll it vertically if it does not fit the screen.
+
+The devices with marquee use it, unless one of the classic parameters `font`, `size` or `foreground_color` is given. All other devices always show the classic text. To keep the classic text on a device with marquee, set `foreground_color: [255, 255, 255]`, which is its default anyway.
 
 | Parameter          | Required | Description |
 | ---                | :---:    | --- |
-| `text`             | ✔        | The text that will be animated. |
-| `font`             |          | The font name or filename of the font that should be used. Defaults to a generic font. |
-| `size`             |          | The font size in pixels. Defaults to the screen size of the device. |
-| `time`             |          | The time in milliseconds between each frame. Defaults to 100ms per frame. |
-| `foreground_color` |          | The color of the text alone. Accepts an array of RGB color values. Defaults to white. |
+| `text`             | ✔        | The text that will be shown. Limited to 255 characters. |
+| `speed`            |          | The speed of the text, from `1` to `30`. Defaults to `15` for the marquee. For the classic text it sets the time per frame to 1000 / speed milliseconds. |
+| `time`             |          | The time in milliseconds between each frame of the classic text or of the background file. For the classic text it overrides the speed and defaults to 50ms per frame. The background file defaults to the timing of the GIF, with at least 60ms per frame. |
 | `background_color` |          | The color of the background alone. Accepts an array of RGB color values. Defaults to black. |
+| `font`             |          | Classic only. The font name or filename of the font that should be used. Defaults to a generic font. |
+| `size`             |          | Classic only. The font size in pixels. Defaults to the screen size of the device. |
+| `foreground_color` |          | Classic only. The color of the text alone. Accepts an array of RGB color values. Defaults to white. |
+| `file`             |          | Marquee only. A static or animated image behind the text, relative to the configured media_directory, in place of the background color. It is always shown in 16x16. An animation keeps streaming until the device gets another action than `brightness`, so it stops when the connection ends. |
+
+`file` does not go together with a classic parameter, the action rejects that. The notify service shows the classic text then and ignores the `file`, as it does on devices without marquee. The UI only shows `file` with a device with marquee configured.
+
+```yaml
+action: divoom.text
+data:
+  device: YOUR_DIVOOM_DEVICE
+  text: 'Hi Divoom'
+  speed: 20
+  file: 'ha16.gif'
+```
 
 ```yaml
 action: divoom.text
