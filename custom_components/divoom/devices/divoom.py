@@ -93,6 +93,7 @@ class Divoom:
 
     escapePayload = False
     senddelay = 0
+    lastsend = 0
     maxframes = 60
     adapter = None
     host = None
@@ -178,6 +179,7 @@ class Divoom:
                         if (sdp != None): sdp.close()
                 else:
                     self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP)
+                    self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
                     self.socket.settimeout(timeout)
                     self.socket.connect((self.host, 7777))
 
@@ -335,12 +337,16 @@ class Divoom:
 
         result = 0
         request = self.make_message(payload)
+        if self.senddelay > 0:
+            wait = self.senddelay - (time.monotonic() - self.lastsend)
+            if wait > 0: time.sleep(wait)
         ready = select.select([], [self.socket], [], 3)
         if ready[1]:
             try:
                 if self.logger.isEnabledFor(logging.DEBUG):
                     self.logger.debug("{0} PAYLOAD OUT: {1}".format(self.type, ' '.join([hex(b) for b in request])))
                 self.socket.sendall(bytes(request))
+                self.lastsend = time.monotonic()
                 result = len(request)
             except socket.error as error:
                 self.socket_errno = error.errno
@@ -350,7 +356,6 @@ class Divoom:
             self.logger.error("{0}: socket not writable, aborting".format(self.type))
             raise TimeoutError("{0}: socket not writable".format(self.type))
 
-        if self.senddelay: time.sleep(self.senddelay)
         if skipRead == False or (skipRead == None and self.logger.isEnabledFor(logging.DEBUG)):
             ready = select.select([self.socket], [], [], timeout)
             if ready[0]:

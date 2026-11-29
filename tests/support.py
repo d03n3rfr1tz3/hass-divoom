@@ -66,6 +66,9 @@ class FakeSocket:
     def settimeout(self, value):
         self._record("settimeout", value)
 
+    def setsockopt(self, level, option, value):
+        self._record("setsockopt", level, option, value)
+
     def bind(self, addr):
         self._record("bind", addr)
 

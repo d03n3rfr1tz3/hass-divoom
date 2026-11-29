@@ -189,6 +189,8 @@ notify:
   files in GIF format. The component will use these to display static or animated images on the device.
 * `escape_payload` (Optional): Adds escaping of the payload, which might be important for some older Divoom devices with
   older firmware (afaik some old Timebox versions). Deactivated by default, because newer versions don't need that.
+* `send_delay` (Optional): Minimum gap in milliseconds between two messages sent to the device, from 0 to 250.
+  Leave it out to use the default of the device type. Can also be changed in the UI via Reconfigure.
 
 Here is an example of how it could look.
 ```yaml

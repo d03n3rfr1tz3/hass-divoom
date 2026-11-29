@@ -7,6 +7,7 @@ import os
 import select
 import socket
 import threading
+import time
 
 import pytest
 
@@ -25,6 +26,7 @@ from tests.support import (
     ConnectedSocket,
     FakeSocket,
     PeerSocket,
+    RecordingSocket,
     _serve_forever,
     make_connected_device,
     media_responder,
@@ -279,6 +281,22 @@ def test_connect_host_mode_ignores_the_adapter(monkeypatch):
 
     assert device.socket is fake
     assert "bind" not in [name for name, *_args in fake.calls]
+
+
+@pytest.mark.parametrize(("host", "expected"), [
+    (None, []),
+    ("10.0.0.5", [("setsockopt", socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)]),
+], ids=["direct", "proxy"])
+def test_connect_keeps_the_send_buffer_small_via_proxy(monkeypatch, host, expected):
+    """A small send buffer lets the proxy's backpressure reach send_payload.
+    The direct link keeps the system default."""
+    fake = _hands_out(monkeypatch, FakeSocket())
+    monkeypatch.setattr(divoom_module.time, "sleep", lambda *_args: None)
+
+    device = Pixoo(host=host, mac="11:22:33:44:55:66")
+    device.connect()
+
+    assert [call for call in fake.calls if call[0] == "setsockopt"] == expected
 
 
 def test_connect_clears_socket_after_bind_failure(monkeypatch):
@@ -627,10 +645,24 @@ def test_resend_window_allows_for_the_proxy_delay(host, expected):
 # --- pacing ---
 
 
-def test_send_payload_paces_every_write(monkeypatch):
-    """send_payload pauses once per message, after the write."""
-    slept = []
-    monkeypatch.setattr(divoom_module.time, "sleep", slept.append)
+class _Clock:
+    """time.monotonic() that only moves when slept or advanced by hand."""
+
+    def __init__(self, monkeypatch):
+        self.now = 100.0
+        self.slept = []
+        monkeypatch.setattr(divoom_module.time, "monotonic", lambda: self.now)
+        monkeypatch.setattr(divoom_module.time, "sleep", self.sleep)
+
+    def sleep(self, seconds):
+        self.slept.append(seconds)
+        self.now += seconds
+
+
+def test_send_payload_keeps_a_minimum_gap_between_writes(monkeypatch):
+    """Back-to-back messages are held apart by senddelay. The first one has
+    nothing to keep a gap to."""
+    clock = _Clock(monkeypatch)
     device, _, server_sock = make_connected_device(Pixoo)
     device.senddelay = 0.015
     try:
@@ -641,7 +673,25 @@ def test_send_payload_paces_every_write(monkeypatch):
         device.disconnect()
         server_sock.close()
 
-    assert slept == [0.015, 0.015, 0.015]
+    assert clock.slept == pytest.approx([0.015, 0.015])
+
+
+@pytest.mark.parametrize(("elapsed", "expected"), [(0.010, [0.005]), (0.015, []), (0.080, [])])
+def test_send_payload_counts_time_already_spent(monkeypatch, elapsed, expected):
+    """Only the rest of the gap is slept. Once senddelay has passed, for
+    example while waiting on the link, the next write goes out at once."""
+    clock = _Clock(monkeypatch)
+    device, _, server_sock = make_connected_device(Pixoo)
+    device.senddelay = 0.015
+    try:
+        device.send_command("set brightness", [50])
+        clock.now += elapsed
+        device.send_command("set brightness", [60])
+    finally:
+        device.disconnect()
+        server_sock.close()
+
+    assert clock.slept == pytest.approx(expected)
 
 
 @pytest.mark.parametrize("host", [None, "10.0.0.5"])
@@ -665,8 +715,7 @@ def test_send_payload_does_not_pace_a_classic_device(monkeypatch, host):
 def test_send_payload_paces_a_128_device_via_proxy(monkeypatch):
     """The 128 upload listens for resend requests in a fixed window, so it
     must not run ahead of the device through the proxy's buffers."""
-    slept = []
-    monkeypatch.setattr(divoom_module.time, "sleep", slept.append)
+    clock = _Clock(monkeypatch)
     device, _, server_sock = make_connected_device(MiniToo, host="10.0.0.5")
     device.senddelay = 0.015
     try:
@@ -676,7 +725,7 @@ def test_send_payload_paces_a_128_device_via_proxy(monkeypatch):
         device.disconnect()
         server_sock.close()
 
-    assert slept == [0.015, 0.015]
+    assert clock.slept == pytest.approx([0.015])
 
 
 # --- write window and aborts ---
@@ -699,7 +748,7 @@ def test_send_payload_waits_for_the_link_to_take_more(monkeypatch, host):
 
 def test_send_payload_aborts_when_socket_not_writable(monkeypatch, caplog):
     """A send buffer that stays full aborts with an error instead of dropping
-    the message silently. Without a write, nothing is paced."""
+    the message silently. The first message has no gap to keep."""
     caplog.set_level(logging.ERROR)
     slept = []
     monkeypatch.setattr(divoom_module.time, "sleep", slept.append)
@@ -717,6 +766,80 @@ def test_send_payload_aborts_when_socket_not_writable(monkeypatch, caplog):
     assert recorder.sent_messages == []
     assert slept == []
     assert "socket not writable" in caplog.text
+
+
+def _noise_gif(path, frames, size=16):
+    """An animation that compresses badly, so it outgrows the socket buffers."""
+    import random
+    from PIL import Image
+
+    rng = random.Random(96)
+    images = [Image.frombytes("RGB", (size, size), rng.randbytes(size * size * 3)) for _ in range(frames)]
+    images[0].save(path, save_all=True, append_images=images[1:], duration=100, loop=0)
+    return str(path)
+
+
+def test_show_image_waits_for_a_slow_proxy(tmp_path):
+    """A proxy that takes data slower than HA writes it holds HA back through
+    the TCP window, and every animation arrives in order. They add up to far
+    more than any socket buffer holds, so HA had to wait."""
+    received = []
+
+    def slow_proxy(message):
+        received.append(message)
+        if len(received) % 20 == 0:
+            time.sleep(0.005)
+
+    device, recorder, server_sock = make_connected_device(Pixoo, host="10.0.0.5", responder=slow_proxy)
+    recorder.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
+    server_sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+    path = _noise_gif(tmp_path / "noise.gif", 60)
+    try:
+        for _ in range(6):
+            device.show_image(path)
+        sent = list(recorder.sent_messages)
+        deadline = time.monotonic() + 5
+        while len(received) < len(sent) and time.monotonic() < deadline:
+            time.sleep(0.01)
+    finally:
+        device.disconnect()
+        server_sock.close()
+
+    assert sum(map(len, sent)) > 4 * 65536
+    assert received[:len(sent)] == sent
+
+
+def test_show_image_gives_up_on_a_proxy_that_stopped_reading(monkeypatch, tmp_path):
+    """A proxy that takes nothing more ends the transfer once the 3s write
+    timeout runs out."""
+    server_sock, client_sock = socket.socketpair()
+    client_sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
+    server_sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+    client_sock.settimeout(0.3)
+    device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66")
+    device.socket = RecordingSocket(client_sock)
+    device.socket_errno = 0
+
+    real_select = divoom_module.select.select
+    waits = []
+
+    def short_select(rlist, wlist, xlist, timeout):
+        if wlist:
+            waits.append(timeout)
+            timeout = min(timeout, 0.3)  # keep the suite fast
+        return real_select(rlist, wlist, xlist, timeout)
+
+    monkeypatch.setattr(divoom_module.select, "select", short_select)
+    path = _noise_gif(tmp_path / "noise.gif", 60)
+    try:
+        with pytest.raises(TimeoutError):
+            for _ in range(6):  # more than any socket buffer holds
+                device.show_image(path)
+    finally:
+        client_sock.close()
+        server_sock.close()
+
+    assert set(waits) == {3}
 
 
 def test_show_image_stops_after_an_undeliverable_chunk(monkeypatch):

@@ -76,10 +76,12 @@
         "data": {
           "adapter": "Adaptador Bluetooth local",
           "port": "Canal/puerto Bluetooth",
-          "device_type": "Tipo"
+          "device_type": "Tipo",
+          "send_delay": "Pausa de envío"
         },
         "data_description": {
-          "adapter": "Solo hace falta si Home Assistant tiene más de un adaptador Bluetooth. Deja este campo vacío y el sistema elegirá uno."
+          "adapter": "Solo hace falta si Home Assistant tiene más de un adaptador Bluetooth. Deja este campo vacío y el sistema elegirá uno.",
+          "send_delay": "Separación mínima entre dos mensajes. Deja este campo vacío y se usará el valor predeterminado del tipo de dispositivo."
         }
       },
       "reconfigure_proxy": {
@@ -88,10 +90,12 @@
         "data": {
           "host": "Nombre de host/IP de ESP32-Divoom",
           "port": "Canal/puerto Bluetooth",
-          "device_type": "Tipo"
+          "device_type": "Tipo",
+          "send_delay": "Pausa de envío"
         },
         "data_description": {
-          "host": "Nombre de host o IP de tu ESP32 con el firmware ESP32-Divoom."
+          "host": "Nombre de host o IP de tu ESP32 con el firmware ESP32-Divoom.",
+          "send_delay": "Separación mínima entre dos mensajes. Deja este campo vacío y se usará el valor predeterminado del tipo de dispositivo."
         }
       }
     },

@@ -26,6 +26,9 @@ from homeassistant.helpers.service_info.zeroconf import (
 )
 
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -33,7 +36,7 @@ from homeassistant.helpers.selector import (
 )
 
 from homeassistant.const import CONF_NAME, CONF_HOST, CONF_MAC, CONF_PORT
-from .const import CONF_ADAPTER, CONF_DEVICE_TYPE, CONF_MEDIA_DIR, CONF_MEDIA_DIR_DEFAULT, CONF_ESCAPE_PAYLOAD, DOMAIN  # pylint:disable=unused-import
+from .const import CONF_ADAPTER, CONF_DEVICE_TYPE, CONF_MEDIA_DIR, CONF_MEDIA_DIR_DEFAULT, CONF_ESCAPE_PAYLOAD, CONF_SEND_DELAY, CONF_SEND_DELAY_MAX, DOMAIN  # pylint:disable=unused-import
 
 _LOGGER = logging.getLogger(__package__)
 
@@ -103,6 +106,20 @@ def _port_selector() -> vol.All:
         ),
         vol.Coerce(int),
         vol.Range(min=0, max=65535),
+    )
+
+def _send_delay_selector() -> vol.All:
+    return vol.All(
+        NumberSelector(
+            NumberSelectorConfig(
+                mode=NumberSelectorMode.BOX,
+                min=0,
+                max=CONF_SEND_DELAY_MAX,
+                step=1,
+                unit_of_measurement="ms",
+            ),
+        ),
+        vol.Coerce(int),
     )
 
 class DivoomBluetoothConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -396,6 +413,8 @@ class DivoomBluetoothConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     connection_key: user_input.get(connection_key) or None,
                     CONF_PORT: user_input[CONF_PORT],
                     CONF_DEVICE_TYPE: user_input[CONF_DEVICE_TYPE],
+                    # empty means the device default
+                    CONF_SEND_DELAY: user_input.get(CONF_SEND_DELAY),
                 },
             )
 
@@ -408,6 +427,7 @@ class DivoomBluetoothConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         **connection,
                         vol.Required(CONF_PORT): _port_selector(),
                         vol.Required(CONF_DEVICE_TYPE): _device_type_selector(),
+                        vol.Optional(CONF_SEND_DELAY): _send_delay_selector(),
                     }
                 ),
                 {**entry.data, CONF_PORT: str(entry.data[CONF_PORT])},

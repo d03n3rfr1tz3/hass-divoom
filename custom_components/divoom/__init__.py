@@ -12,7 +12,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import slugify
 
 from homeassistant.const import CONF_NAME, CONF_MAC, CONF_PORT, Platform
-from .const import CONF_DEVICE_TYPE, CONF_MEDIA_DIR, CONF_MEDIA_DIR_DEFAULT, CONF_ESCAPE_PAYLOAD, DOMAIN, PLATFORMS  # pylint:disable=unused-import
+from .const import CONF_DEVICE_TYPE, CONF_MEDIA_DIR, CONF_MEDIA_DIR_DEFAULT, CONF_ESCAPE_PAYLOAD, CONF_SEND_DELAY, CONF_SEND_DELAY_MAX, DOMAIN, PLATFORMS  # pylint:disable=unused-import
 from .migration import async_rescan
 from .services import async_refresh_service_descriptions, async_setup_services
 
@@ -27,7 +27,8 @@ CONFIG_SCHEMA = vol.Schema(
                 vol.Optional(CONF_PORT, default=1): cv.port,
                 vol.Required(CONF_DEVICE_TYPE): cv.string,
                 vol.Required(CONF_MEDIA_DIR, default=CONF_MEDIA_DIR_DEFAULT): cv.string,
-                vol.Optional(CONF_ESCAPE_PAYLOAD, default=False): cv.boolean
+                vol.Optional(CONF_ESCAPE_PAYLOAD, default=False): cv.boolean,
+                vol.Optional(CONF_SEND_DELAY): vol.All(vol.Coerce(int), vol.Range(min=0, max=CONF_SEND_DELAY_MAX))
             }
         )
     },

@@ -14,7 +14,7 @@ import pytest
 
 from homeassistant.components.notify import ATTR_DATA
 
-from custom_components.divoom.const import CONF_ADAPTER, CONF_DEVICE_TYPE, CONF_MEDIA_DIR, DOMAIN
+from custom_components.divoom.const import CONF_ADAPTER, CONF_DEVICE_TYPE, CONF_MEDIA_DIR, CONF_SEND_DELAY, DOMAIN
 from custom_components.divoom.notify import (
     PARAM_COLOR,
     PARAM_FILE,
@@ -405,6 +405,36 @@ def test_send_message_different_devices_do_not_block_each_other():
     finally:
         release_a.set()
         thread_a.join(timeout=2)
+
+
+@pytest.mark.parametrize(
+    ("device_type", "send_delay", "expected"),
+    [("pixoo", None, 0), ("minitoo", None, 0.015), ("pixoomax", 80, 0.08), ("minitoo", 0, 0)],
+)
+def test_send_delay_overrides_the_device_default(device_type, send_delay, expected):
+    """A configured send delay in ms replaces the device default, without one
+    the class value stays."""
+    service = DivoomNotificationService(
+        None, "10.0.0.5", "11:22:33:44:55:66", 1, device_type, "pixelart", "fonts", False, send_delay
+    )
+
+    assert service._device.senddelay == pytest.approx(expected)
+
+
+async def test_async_get_service_passes_the_send_delay(hass, _patched_device_connect):
+    service = await async_get_service(
+        hass,
+        {
+            CONF_MAC: "11:22:33:44:55:66",
+            CONF_PORT: 1,
+            CONF_DEVICE_TYPE: "pixoomax",
+            CONF_MEDIA_DIR: "pixelart",
+            CONF_SEND_DELAY: 80,
+        },
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert service._device.senddelay == pytest.approx(0.08)
 
 
 def test_connect_and_disconnect_survive_an_unknown_device_type(caplog):

@@ -76,10 +76,12 @@
         "data": {
           "adapter": "Lokale Bluetooth-adapter",
           "port": "Bluetooth-kanaal/-poort",
-          "device_type": "Type"
+          "device_type": "Type",
+          "send_delay": "Verzendpauze"
         },
         "data_description": {
-          "adapter": "Alleen nodig als Home Assistant meer dan één Bluetooth-adapter heeft. Laat dit veld leeg, dan kiest het systeem er een."
+          "adapter": "Alleen nodig als Home Assistant meer dan één Bluetooth-adapter heeft. Laat dit veld leeg, dan kiest het systeem er een.",
+          "send_delay": "Minimale tussenpoos tussen twee berichten. Laat dit veld leeg, dan geldt de standaard van het apparaattype."
         }
       },
       "reconfigure_proxy": {
@@ -88,10 +90,12 @@
         "data": {
           "host": "ESP32-Divoom hostnaam/IP",
           "port": "Bluetooth-kanaal/-poort",
-          "device_type": "Type"
+          "device_type": "Type",
+          "send_delay": "Verzendpauze"
         },
         "data_description": {
-          "host": "Hostnaam of IP van je ESP32 met de ESP32-Divoom-firmware."
+          "host": "Hostnaam of IP van je ESP32 met de ESP32-Divoom-firmware.",
+          "send_delay": "Minimale tussenpoos tussen twee berichten. Laat dit veld leeg, dan geldt de standaard van het apparaattype."
         }
       }
     },

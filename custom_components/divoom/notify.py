@@ -14,7 +14,7 @@ from homeassistant.components.notify import (
 )
 
 from homeassistant.const import CONF_HOST, CONF_MAC, CONF_PORT
-from .const import CONF_ADAPTER, CONF_DEVICE_TYPE, CONF_MEDIA_DIR, CONF_MEDIA_DIR_DEFAULT, CONF_ESCAPE_PAYLOAD, DOMAIN  # pylint:disable=unused-import
+from .const import CONF_ADAPTER, CONF_DEVICE_TYPE, CONF_MEDIA_DIR, CONF_MEDIA_DIR_DEFAULT, CONF_ESCAPE_PAYLOAD, CONF_SEND_DELAY, CONF_SEND_DELAY_MAX, DOMAIN  # pylint:disable=unused-import
 from .devices.divoom import DivoomUnsupportedError
 
 _LOGGER = logging.getLogger(__package__)
@@ -129,7 +129,8 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend({
     vol.Optional(CONF_PORT, default=1): cv.port,
     vol.Required(CONF_DEVICE_TYPE): cv.string,
     vol.Required(CONF_MEDIA_DIR, default=CONF_MEDIA_DIR_DEFAULT): cv.string,
-    vol.Optional(CONF_ESCAPE_PAYLOAD, default=False): cv.boolean
+    vol.Optional(CONF_ESCAPE_PAYLOAD, default=False): cv.boolean,
+    vol.Optional(CONF_SEND_DELAY): vol.All(vol.Coerce(int), vol.Range(min=0, max=CONF_SEND_DELAY_MAX))
 })
 
 async def async_get_service(
@@ -146,6 +147,7 @@ async def async_get_service(
     device_type = "pixoo"
     media_directory = "pixelart"
     escape_payload = None
+    send_delay = None
 
     if discovery_info is not None:
         if CONF_ADAPTER in discovery_info: adapter = discovery_info[CONF_ADAPTER]
@@ -155,6 +157,7 @@ async def async_get_service(
         if CONF_DEVICE_TYPE in discovery_info: device_type = discovery_info[CONF_DEVICE_TYPE]
         if CONF_MEDIA_DIR in discovery_info: media_directory = hass.config.path(discovery_info[CONF_MEDIA_DIR])
         if CONF_ESCAPE_PAYLOAD in discovery_info: escape_payload = discovery_info[CONF_ESCAPE_PAYLOAD]
+        if CONF_SEND_DELAY in discovery_info: send_delay = discovery_info[CONF_SEND_DELAY]
     else:
         ir.async_create_issue(
             hass,
@@ -174,9 +177,10 @@ async def async_get_service(
         if CONF_DEVICE_TYPE in config: device_type = config[CONF_DEVICE_TYPE]
         if CONF_MEDIA_DIR in config: media_directory = hass.config.path(config[CONF_MEDIA_DIR])
         if CONF_ESCAPE_PAYLOAD in config: escape_payload = config[CONF_ESCAPE_PAYLOAD]
+        if CONF_SEND_DELAY in config: send_delay = config[CONF_SEND_DELAY]
 
     font_directory = hass.config.path(f"{DATA_CUSTOM_COMPONENTS}/{DOMAIN}/fonts/")
-    notificationService = DivoomNotificationService(adapter, host, mac, port, device_type, media_directory, font_directory, escape_payload)
+    notificationService = DivoomNotificationService(adapter, host, mac, port, device_type, media_directory, font_directory, escape_payload, send_delay)
 
     hass.data.setdefault(DOMAIN, {})
     domainConfig = hass.data.get(DOMAIN)
@@ -204,7 +208,7 @@ class DivoomNotificationService(BaseNotificationService):
 
     _deprecation_logged = False
 
-    def __init__(self, adapter, host, mac, port, device_type, media_directory, font_directory, escape_payload):
+    def __init__(self, adapter, host, mac, port, device_type, media_directory, font_directory, escape_payload, send_delay=None):
         assert mac is not None
         assert port is not None
         assert device_type is not None
@@ -268,6 +272,9 @@ class DivoomNotificationService(BaseNotificationService):
             from .devices.tivoo import Tivoo
             self._device = Tivoo(adapter=adapter, host=host, mac=mac, port=port, escapePayload=escape_payload, logger=_LOGGER)
         
+        if self._device is not None and send_delay is not None:
+            self._device.senddelay = send_delay / 1000
+
         if self._device is None:
             _LOGGER.error("device_type {0} does not exist, divoom will not work".format(device_type))
         elif not os.path.isdir(media_directory):

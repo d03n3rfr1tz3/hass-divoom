@@ -17,6 +17,7 @@ from custom_components.divoom.const import (
     CONF_ESCAPE_PAYLOAD,
     CONF_MEDIA_DIR,
     CONF_MEDIA_DIR_DEFAULT,
+    CONF_SEND_DELAY,
     DOMAIN,
 )
 from homeassistant.const import CONF_HOST, CONF_MAC, CONF_NAME, CONF_PORT
@@ -428,6 +429,72 @@ async def test_reconfigure_sets_and_clears_the_adapter(hass, adapter_input, expe
     assert entry.data[CONF_ADAPTER] == expected_adapter
 
     await hass.async_block_till_done(wait_background_tasks=True)
+
+
+@pytest.mark.parametrize(
+    ("delay_input", "expected_delay"),
+    [({CONF_SEND_DELAY: 80}, 80), ({}, None)],
+)
+async def test_reconfigure_sets_and_clears_the_send_delay(hass, delay_input, expected_delay):
+    """Reconfigure sets the send delay, and leaving the field out hands it
+    back to the device default."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="11:22:33:44:55:66",
+        title="Divoom Pixoo",
+        data={
+            CONF_NAME: "Divoom Pixoo",
+            CONF_HOST: "10.0.0.42",
+            CONF_MAC: "11:22:33:44:55:66",
+            CONF_PORT: 1,
+            CONF_DEVICE_TYPE: "pixoomax",
+            CONF_MEDIA_DIR: CONF_MEDIA_DIR_DEFAULT,
+            CONF_ESCAPE_PAYLOAD: None,
+            CONF_SEND_DELAY: 40,
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await entry.start_reconfigure_flow(hass)
+    result = await choose(hass, result, "reconfigure_proxy")
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_HOST: "10.0.0.42", CONF_PORT: "1", CONF_DEVICE_TYPE: "pixoomax", **delay_input},
+    )
+    assert result["type"] == FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_SEND_DELAY] == expected_delay
+
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+@pytest.mark.parametrize("delay", [-1, 251])
+async def test_reconfigure_rejects_a_send_delay_out_of_range(hass, delay):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="11:22:33:44:55:66",
+        title="Divoom Pixoo",
+        data={
+            CONF_NAME: "Divoom Pixoo",
+            CONF_HOST: "10.0.0.42",
+            CONF_MAC: "11:22:33:44:55:66",
+            CONF_PORT: 1,
+            CONF_DEVICE_TYPE: "pixoomax",
+            CONF_MEDIA_DIR: CONF_MEDIA_DIR_DEFAULT,
+            CONF_ESCAPE_PAYLOAD: None,
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await entry.start_reconfigure_flow(hass)
+    result = await choose(hass, result, "reconfigure_proxy")
+
+    with pytest.raises(InvalidData):
+        await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_HOST: "10.0.0.42", CONF_PORT: "1", CONF_DEVICE_TYPE: "pixoomax", CONF_SEND_DELAY: delay},
+        )
 
 
 async def test_reconfigure_via_proxy_drops_the_adapter(hass):
