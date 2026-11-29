@@ -343,17 +343,17 @@ def test_connect_and_disconnect_host_mode_send_expected_handshake_bytes(monkeypa
 
     assert fake.calls == [
         ("sendall", bytes([0x96, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66])),
-        ("shutdown", socket.SHUT_WR),
         ("recv",),
+        ("shutdown", socket.SHUT_RDWR),
         ("close",),
     ]
     assert device.socket is None
 
 
-def test_disconnect_host_mode_reaches_the_proxy_despite_unread_replies():
-    """Unread replies would turn close() into a reset, and the proxy drops a
-    statement still queued when the reset arrives. The disconnect statement
-    therefore goes out with a regular end of stream behind it."""
+def test_disconnect_host_mode_waits_for_the_proxy_confirmation():
+    """Closing drops statements the proxy has not processed yet, so the
+    connection stays open until the proxy confirms the disconnect. Unread
+    replies in front of the confirmation are skipped."""
     device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66")
     server_sock, client_sock = socket.socketpair()
     client_sock.settimeout(3)
@@ -361,14 +361,20 @@ def test_disconnect_host_mode_reaches_the_proxy_despite_unread_replies():
 
     server_sock.sendall(b"\x01unread reply\x02" * 64)
 
-    received = []
+    log = []
     def proxy():
         try:
-            while data := server_sock.recv(1024):
-                received.append(data)
-            server_sock.shutdown(socket.SHUT_WR)
+            log.append(server_sock.recv(1024))
+            server_sock.settimeout(0.2)
+            try:
+                log.append(server_sock.recv(1024) or "closed early")
+            except TimeoutError:
+                log.append("confirmed")
+                server_sock.sendall(b"\x96")
+            server_sock.settimeout(3)
+            log.append(server_sock.recv(1024) or "closed")
         except ConnectionResetError:
-            received.append(b"reset")
+            log.append("reset")
     thread = threading.Thread(target=proxy, daemon=True)
     thread.start()
 
@@ -376,7 +382,7 @@ def test_disconnect_host_mode_reaches_the_proxy_despite_unread_replies():
     thread.join(timeout=5)
     server_sock.close()
 
-    assert b"".join(received) == bytes([0x96, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66])
+    assert log == [bytes([0x96, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66]), "confirmed", "closed"]
     assert device.socket is None
 
 

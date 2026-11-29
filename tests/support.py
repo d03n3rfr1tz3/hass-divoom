@@ -171,9 +171,9 @@ def _serve_forever(sock: socket.socket, responder) -> None:
         while True:
             data = sock.recv(65536)
             if not data:
-                # the proxy closes its side once the client is done
-                sock.shutdown(socket.SHUT_WR)
                 break
+            if data[0] == 0x96 and len(data) == 7:
+                sock.sendall(b"\x96")
             if responder is None:
                 continue
             buf += data
