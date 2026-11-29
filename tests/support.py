@@ -80,7 +80,11 @@ class FakeSocket:
         return len(data)
 
     def shutdown(self, how):
-        self._record("shutdown")
+        self._record("shutdown", how)
+
+    def recv(self, *_args):
+        self._record("recv")
+        return b""
 
     def close(self):
         self._record("close")
@@ -168,6 +172,8 @@ def _serve_forever(sock: socket.socket, responder) -> None:
             data = sock.recv(65536)
             if not data:
                 break
+            if data[0] == 0x96 and len(data) == 7:
+                sock.sendall(b"\x96")
             if responder is None:
                 continue
             buf += data
