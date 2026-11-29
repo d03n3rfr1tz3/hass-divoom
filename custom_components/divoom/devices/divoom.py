@@ -1022,7 +1022,19 @@ class Divoom:
         fnt = ImageFont.truetype(MARQUEE_FONT, 16)
         count = len(text)
 
-        self.send_command("set marquee", [0x01], skipRead=True)
+        decoded = [([0] * 256, [color], 1, 0)]
+        if file is not None:
+            with Image.open(file) as img:
+                decoded = self.decode_image(img, (16, 16), time)
+        frames = [(self.make_frame(self.process_frame(pixels, colors, colorCount, 2, 0x43, False))[0], max(60, frameTime) / 1000)
+            for pixels, colors, colorCount, frameTime in decoded] # framesCount 2 keeps the time
+
+        self.send_command("set marquee", [0x01], skipRead=True) # same order as the app
+        self.pause_marquee()
+        self.send_command("set marquee text", [0x00, speed], skipRead=True)
+        self.pause_marquee()
+        result = self.send_background_frame(0, frames[0][0])
+        self.pause_marquee()
         for offset in range(0, count + 1, 5): # a count divisible by 5 ends with an empty packet
             chars = range(offset, min(offset + 5, count))
             args = [count, offset, len(chars)]
@@ -1032,15 +1044,6 @@ class Divoom:
             self.pause_marquee()
         self.send_command("set marquee text", [0x01, count] + units, skipRead=True)
         self.pause_marquee()
-        self.send_command("set marquee text", [0x00, speed], skipRead=True)
-
-        decoded = [([0] * 256, [color], 1, 0)]
-        if file is not None:
-            with Image.open(file) as img:
-                decoded = self.decode_image(img, (16, 16), time)
-        frames = [(self.make_frame(self.process_frame(pixels, colors, colorCount, 2, 0x43, False))[0], max(60, frameTime) / 1000)
-            for pixels, colors, colorCount, frameTime in decoded] # framesCount 2 keeps the time
-        result = self.send_background_frame(0, frames[0][0])
         if len(frames) > 1:
             self.background = threading.Event()
             threading.Thread(target=self.stream_background, args=(self.background, frames), name="divoom background {0}".format(self.mac), daemon=True).start()
@@ -1075,7 +1078,7 @@ class Divoom:
             self.background = None
 
     def pause_marquee(self):
-        """The app waits 40ms after glyphs and text, a longer senddelay waits anyway"""
+        """The app waits 40ms after every packet of the LED editor, a longer senddelay waits anyway"""
         if self.senddelay < 0.04: time.sleep(0.04)
 
     def process_glyph(self, char, font):

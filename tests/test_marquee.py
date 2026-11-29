@@ -63,10 +63,10 @@ def test_marquee_sends_the_led_editor_sequence(monkeypatch):
     frame = [0xaa, 42, 0x00, 0x43, 0x00, 0x00, 0x01, 0x10, 0x20, 0x30] + [0] * 32
     assert calls == [
         ("set marquee", [0x01], True),
-        ("set marquee font", [2, 0, 2] + glyphs, True),
-        ("set marquee text", [0x01, 2] + _units("Hi"), True),
         ("set marquee text", [0x00, 15], True),
         ("set marquee frame", [0x00, 0x00, 42, 0x00] + frame, True),
+        ("set marquee font", [2, 0, 2] + glyphs, True),
+        ("set marquee text", [0x01, 2] + _units("Hi"), True),
     ]
 
 
@@ -81,12 +81,12 @@ def test_glyphs_go_in_packets_of_five(monkeypatch, count, packets):
     assert all(args[0] == count and len(args) == 3 + 34 * args[2] for args in font_args)
 
 
-def test_marquee_pauses_after_glyphs_and_text_unless_senddelay_is_longer(monkeypatch):
+def test_marquee_pauses_after_every_packet_unless_senddelay_is_longer(monkeypatch):
     device, _ = _recording_device(monkeypatch)
     pauses = []
     monkeypatch.setattr(divoom_module.time, "sleep", pauses.append)
     device.show_text("x" * 7, None)
-    assert pauses == [0.04] * 3
+    assert pauses == [0.04] * 6 # start, speed, frame, two glyph packets, text
 
     pauses.clear()
     device.senddelay = 0.05
