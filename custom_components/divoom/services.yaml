@@ -182,6 +182,13 @@ text:
           example: [250, 0, 0]
           selector:
             color_rgb:
+    marquee:
+      collapsed: false
+      fields:
+        file:
+          example: "ha16.gif"
+          selector:
+            text:
 
 design:
   fields:

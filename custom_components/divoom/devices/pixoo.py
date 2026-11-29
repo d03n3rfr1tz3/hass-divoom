@@ -4,7 +4,7 @@ from .divoom import Divoom
 
 class Pixoo(Divoom):
     """Class Pixoo encapsulates the Pixoo Bluetooth communication."""
-    native_text = True
+    marquee = True
 
     def __init__(self, adapter=None, host=None, mac=None, port=1, escapePayload=False, logger=None):
         self.type = "Pixoo"

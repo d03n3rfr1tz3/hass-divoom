@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Texte",
-      "description": "Affiche un texte défilant sur un appareil Divoom. Tous les appareils sauf l'Aurabox, le Timebox Mini, le MiniToo, le Tiivoo 2 et le FlowToo font défiler le texte eux-mêmes, jusqu'à 255 caractères. Les champs du texte classique le rendent plutôt sous forme d'animation, où un texte long ou une police large risque de ne pas tenir dans la limite d'environ 60 images.",
+      "description": "Affiche un texte défilant sur un appareil Divoom. Tous les appareils sauf l'Aurabox, le Timebox Mini, le MiniToo, le Tiivoo 2 et le FlowToo font défiler le texte eux-mêmes, jusqu'à 255 caractères, sur une couleur d'arrière-plan ou un fichier d'arrière-plan. Les champs du texte classique le rendent plutôt sous forme d'animation, où un texte long ou une police large risque de ne pas tenir dans la limite d'environ 60 images.",
       "fields": {
         "device": {
           "name": "Appareil",
@@ -312,7 +312,7 @@
         },
         "time": {
           "name": "Durée par image",
-          "description": "Le temps en millisecondes entre chaque image du texte classique. Prioritaire sur la vitesse."
+          "description": "Le temps en millisecondes entre chaque image du texte classique ou du fichier d'arrière-plan. Pour le texte classique, il est prioritaire sur la vitesse. Le fichier d'arrière-plan suit par défaut le timing du GIF, avec au moins 60 ms par image."
         },
         "speed": {
           "name": "Vitesse",
@@ -325,12 +325,20 @@
         "background_color": {
           "name": "Couleur d'arrière-plan",
           "description": "La couleur de l'arrière-plan. Noir par défaut. Le texte que l'appareil fait défiler apparaît dans la couleur d'arrière-plan inversée."
+        },
+        "file": {
+          "name": "Fichier d'arrière-plan",
+          "description": "Une image statique ou animée derrière le texte, relative au répertoire multimédia configuré, à la place de la couleur d'arrière-plan. Une animation continue d'être diffusée jusqu'à ce que l'appareil reçoive une autre action que la luminosité."
         }
       },
       "sections": {
         "classic": {
           "name": "Texte classique",
           "description": "Rend le texte sous forme d'animation, sur tous les appareils. Chacun de ces champs sélectionne le texte classique."
+        },
+        "marquee": {
+          "name": "Texte de l'appareil",
+          "description": "Uniquement pour les appareils qui font défiler le texte eux-mêmes, et pas avec le texte classique."
         }
       }
     },

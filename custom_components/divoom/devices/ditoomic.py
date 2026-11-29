@@ -4,7 +4,7 @@ from .divoom import Divoom
 
 class DitooMic(Divoom):
     """Class DitooMic encapsulates the DitooMic Bluetooth communication."""
-    native_text = True
+    marquee = True
     fallbackport = 2
 
     def __init__(self, adapter=None, host=None, mac=None, port=1, escapePayload=False, logger=None):

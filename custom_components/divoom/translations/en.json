@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Text",
-      "description": "Shows scrolling text on a Divoom device. All devices except the Aurabox, Timebox Mini, MiniToo, Tiivoo 2 and FlowToo scroll the text on their own, up to 255 characters. The fields of the classic text render it as an animation instead, where a longer text or a wide font might not fit into the frame limitation of ~60 frames.",
+      "description": "Shows scrolling text on a Divoom device. All devices except the Aurabox, Timebox Mini, MiniToo, Tiivoo 2 and FlowToo scroll the text on their own, up to 255 characters, over a background color or a background file. The fields of the classic text render it as an animation instead, where a longer text or a wide font might not fit into the frame limitation of ~60 frames.",
       "fields": {
         "device": {
           "name": "Device",
@@ -312,7 +312,7 @@
         },
         "time": {
           "name": "Frame time",
-          "description": "The time in milliseconds between each frame of the classic text. Overrides the speed."
+          "description": "The time in milliseconds between each frame of the classic text or of the background file. For the classic text it overrides the speed. The background file defaults to the timing of the GIF, with at least 60 ms per frame."
         },
         "speed": {
           "name": "Speed",
@@ -325,12 +325,20 @@
         "background_color": {
           "name": "Background color",
           "description": "The color of the background. Defaults to black. Text scrolled by the device shows in the inverted background color."
+        },
+        "file": {
+          "name": "Background file",
+          "description": "A static or animated image behind the text, relative to the configured media directory, in place of the background color. An animation keeps streaming until the device gets another action than brightness."
         }
       },
       "sections": {
         "classic": {
           "name": "Classic text",
           "description": "Renders the text as an animation, on all devices. Each of these fields selects the classic text."
+        },
+        "marquee": {
+          "name": "Device text",
+          "description": "Only for the devices that scroll the text on their own, and not together with the classic text."
         }
       }
     },

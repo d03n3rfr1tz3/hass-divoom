@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Texto",
-      "description": "Muestra texto desplazable en un dispositivo Divoom. Todos los dispositivos excepto el Aurabox, el Timebox Mini, el MiniToo, el Tiivoo 2 y el FlowToo desplazan el texto por sí mismos, hasta 255 caracteres. Los campos del texto clásico lo muestran en cambio como animación, donde un texto largo o una fuente ancha puede que no quepa en el límite de unos 60 fotogramas.",
+      "description": "Muestra texto desplazable en un dispositivo Divoom. Todos los dispositivos excepto el Aurabox, el Timebox Mini, el MiniToo, el Tiivoo 2 y el FlowToo desplazan el texto por sí mismos, hasta 255 caracteres, sobre un color de fondo o un archivo de fondo. Los campos del texto clásico lo muestran en cambio como animación, donde un texto largo o una fuente ancha puede que no quepa en el límite de unos 60 fotogramas.",
       "fields": {
         "device": {
           "name": "Dispositivo",
@@ -312,7 +312,7 @@
         },
         "time": {
           "name": "Tiempo por fotograma",
-          "description": "El tiempo en milisegundos entre cada fotograma del texto clásico. Tiene prioridad sobre la velocidad."
+          "description": "El tiempo en milisegundos entre cada fotograma del texto clásico o del archivo de fondo. En el texto clásico tiene prioridad sobre la velocidad. El archivo de fondo usa de forma predeterminada el tiempo del GIF, con al menos 60 ms por fotograma."
         },
         "speed": {
           "name": "Velocidad",
@@ -325,12 +325,20 @@
         "background_color": {
           "name": "Color de fondo",
           "description": "El color del fondo. Negro de forma predeterminada. El texto que desplaza el dispositivo aparece en el color de fondo invertido."
+        },
+        "file": {
+          "name": "Archivo de fondo",
+          "description": "Una imagen estática o animada detrás del texto, relativa al directorio multimedia configurado, en lugar del color de fondo. Una animación sigue transmitiéndose hasta que el dispositivo recibe otra acción que no sea el brillo."
         }
       },
       "sections": {
         "classic": {
           "name": "Texto clásico",
           "description": "Muestra el texto como animación, en todos los dispositivos. Cada uno de estos campos selecciona el texto clásico."
+        },
+        "marquee": {
+          "name": "Texto del dispositivo",
+          "description": "Solo para los dispositivos que desplazan el texto por sí mismos, y no junto con el texto clásico."
         }
       }
     },

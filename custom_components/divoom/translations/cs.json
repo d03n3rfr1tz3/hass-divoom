@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Text",
-      "description": "Zobrazí posouvající se text na zařízení Divoom. Všechna zařízení kromě Aurabox, Timebox Mini, MiniToo, Tiivoo 2 a FlowToo posouvají text sama, až 255 znaků. Pole klasického textu jej místo toho vykreslí jako animaci, do jejíhož limitu přibližně 60 snímků se delší text nebo široké písmo nemusí vejít.",
+      "description": "Zobrazí posouvající se text na zařízení Divoom. Všechna zařízení kromě Aurabox, Timebox Mini, MiniToo, Tiivoo 2 a FlowToo posouvají text sama, až 255 znaků, nad barvou pozadí nebo souborem pozadí. Pole klasického textu jej místo toho vykreslí jako animaci, do jejíhož limitu přibližně 60 snímků se delší text nebo široké písmo nemusí vejít.",
       "fields": {
         "device": {
           "name": "Zařízení",
@@ -312,7 +312,7 @@
         },
         "time": {
           "name": "Čas snímku",
-          "description": "Čas v milisekundách mezi jednotlivými snímky klasického textu. Má přednost před rychlostí."
+          "description": "Čas v milisekundách mezi jednotlivými snímky klasického textu nebo souboru pozadí. U klasického textu má přednost před rychlostí. Soubor pozadí ve výchozím nastavení používá časování GIFu, nejméně 60 ms na snímek."
         },
         "speed": {
           "name": "Rychlost",
@@ -325,12 +325,20 @@
         "background_color": {
           "name": "Barva pozadí",
           "description": "Barva pozadí. Ve výchozím nastavení černá. Text, který posouvá zařízení, se zobrazí v invertované barvě pozadí."
+        },
+        "file": {
+          "name": "Soubor pozadí",
+          "description": "Statický nebo animovaný obrázek za textem, relativně k nastavenému adresáři médií, místo barvy pozadí. Animace běží dál, dokud zařízení nedostane jinou akci než jas."
         }
       },
       "sections": {
         "classic": {
           "name": "Klasický text",
           "description": "Vykreslí text jako animaci, na všech zařízeních. Každé z těchto polí vybere klasický text."
+        },
+        "marquee": {
+          "name": "Text zařízení",
+          "description": "Jen pro zařízení, která posouvají text sama, a ne společně s klasickým textem."
         }
       }
     },

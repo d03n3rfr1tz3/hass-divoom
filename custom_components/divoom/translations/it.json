@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Testo",
-      "description": "Mostra un testo scorrevole su un dispositivo Divoom. Tutti i dispositivi tranne l'Aurabox, il Timebox Mini, il MiniToo, il Tiivoo 2 e il FlowToo fanno scorrere il testo da soli, fino a 255 caratteri. I campi del testo classico lo mostrano invece come animazione, dove un testo lungo o un carattere largo potrebbe non rientrare nel limite di circa 60 fotogrammi.",
+      "description": "Mostra un testo scorrevole su un dispositivo Divoom. Tutti i dispositivi tranne l'Aurabox, il Timebox Mini, il MiniToo, il Tiivoo 2 e il FlowToo fanno scorrere il testo da soli, fino a 255 caratteri, su un colore di sfondo o un file di sfondo. I campi del testo classico lo mostrano invece come animazione, dove un testo lungo o un carattere largo potrebbe non rientrare nel limite di circa 60 fotogrammi.",
       "fields": {
         "device": {
           "name": "Dispositivo",
@@ -312,7 +312,7 @@
         },
         "time": {
           "name": "Durata per fotogramma",
-          "description": "Il tempo in millisecondi tra un fotogramma e l'altro del testo classico. Ha la precedenza sulla velocità."
+          "description": "Il tempo in millisecondi tra un fotogramma e l'altro del testo classico o del file di sfondo. Per il testo classico ha la precedenza sulla velocità. Il file di sfondo usa per impostazione predefinita i tempi della GIF, con almeno 60 ms per fotogramma."
         },
         "speed": {
           "name": "Velocità",
@@ -325,12 +325,20 @@
         "background_color": {
           "name": "Colore di sfondo",
           "description": "Il colore dello sfondo. Nero per impostazione predefinita. Il testo fatto scorrere dal dispositivo appare nel colore di sfondo invertito."
+        },
+        "file": {
+          "name": "File di sfondo",
+          "description": "Un'immagine statica o animata dietro il testo, relativa alla cartella multimediale configurata, al posto del colore di sfondo. Un'animazione continua a essere trasmessa finché il dispositivo non riceve un'azione diversa dalla luminosità."
         }
       },
       "sections": {
         "classic": {
           "name": "Testo classico",
           "description": "Mostra il testo come animazione, su tutti i dispositivi. Ognuno di questi campi seleziona il testo classico."
+        },
+        "marquee": {
+          "name": "Testo del dispositivo",
+          "description": "Solo per i dispositivi che fanno scorrere il testo da soli, e non insieme al testo classico."
         }
       }
     },

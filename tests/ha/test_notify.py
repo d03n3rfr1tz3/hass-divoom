@@ -8,7 +8,7 @@ import logging
 import os
 import threading
 import time
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -154,7 +154,7 @@ def test_send_message_text_mode_splits_color_and_calls_show_text():
 
     assert result is True
     service._device.show_text.assert_called_once_with(
-        "hello", None, size=None, time=None, color1=[255, 0, 0], color2=[0, 255, 0], speed=None
+        "hello", None, size=None, time=None, color1=[255, 0, 0], color2=[0, 255, 0], speed=None, file=None
     )
 
 
@@ -241,7 +241,7 @@ def test_send_message_text_mode_without_font_still_calls_show_text():
 
     assert result is True
     service._device.show_text.assert_called_once_with(
-        "hello", None, size=None, time=None, color1=None, color2=None, speed=None
+        "hello", None, size=None, time=None, color1=None, color2=None, speed=None, file=None
     )
 
 
@@ -311,9 +311,8 @@ def test_send_message_invalid_mode_logs_and_returns_false():
     result = service.send_message(data={PARAM_MODE: "not-a-real-mode"})
 
     assert result is False
-    # unknown modes still reconnect first, but reach no show_*/send_* call
-    service._device.reconnect.assert_called_once_with(skipPing=False)
-    assert len(service._device.mock_calls) == 1
+    # unknown modes still stop the background and reconnect first, but reach no show_*/send_* call
+    assert service._device.mock_calls == [call.stop_background(), call.reconnect(skipPing=False)]
 
 
 def test_send_message_empty_message_and_no_data_returns_false():
@@ -450,3 +449,27 @@ def test_connect_and_disconnect_survive_an_unknown_device_type(caplog):
 
     service.connect()
     service.disconnect()
+
+
+def test_send_message_text_mode_rejects_a_background_file_outside_the_media_directory():
+    service = make_mocked_service(media_directory="/media/pixelart")
+
+    result = service.send_message(data={PARAM_MODE: "text", PARAM_TEXT: "hello", PARAM_FILE: "../../../etc/passwd"})
+
+    assert result is False
+    service._device.show_text.assert_not_called()
+
+
+@pytest.mark.parametrize(("data", "stops"), [({PARAM_MODE: "brightness", "brightness": 50}, False), ({PARAM_MODE: "image", PARAM_FILE: "ha16.gif"}, True)])
+def test_every_mode_but_brightness_stops_the_background_first(data, stops):
+    service = make_mocked_service()
+
+    assert service.send_message(data=data) is True
+    assert (service._device.mock_calls[0] == call.stop_background()) == stops
+    assert (call.stop_background() in service._device.mock_calls) == stops
+
+
+def test_the_device_streams_under_the_lock_of_the_service():
+    service = DivoomNotificationService(None, "10.0.0.5", "11:22:33:44:55:66", 1, "pixoo", "pixelart", "fonts", False)
+
+    assert service._device.lock is service._lock

@@ -377,14 +377,21 @@ DISPATCH_CASES = [
         {"text": "Hi Divoom", "font": "divoom.ttf", "size": 16, "time": 100, "speed": 20,
          "color": [[250, 0, 0], [0, 0, 0]]},
         "show_text", ("Hi Divoom", os.path.join("fonts", "divoom.ttf")),
-        {"size": 16, "time": 100, "color1": [250, 0, 0], "color2": [0, 0, 0], "speed": 20},
+        {"size": 16, "time": 100, "color1": [250, 0, 0], "color2": [0, 0, 0], "speed": 20, "file": None},
     ),
     (
         "text",
         {"text": "Hi Divoom", "background_color": [0, 0, 0]},
         {"text": "Hi Divoom", "color": [None, [0, 0, 0]]},
         "show_text", ("Hi Divoom", None),
-        {"size": None, "time": None, "color1": None, "color2": [0, 0, 0], "speed": None},
+        {"size": None, "time": None, "color1": None, "color2": [0, 0, 0], "speed": None, "file": None},
+    ),
+    (
+        "text",
+        {"text": "Hi Divoom", "file": "ha16.gif", "time": 80}, {"text": "Hi Divoom", "file": "ha16.gif", "time": 80},
+        "show_text", ("Hi Divoom", None),
+        {"size": None, "time": 80, "color1": None, "color2": None, "speed": None,
+         "file": os.path.join("pixelart", "ha16.gif")},
     ),
     ("design", {"number": 2}, {"number": 2}, "show_design", (), {"number": 2}),
     ("effects", {"number": 2}, {"number": 2}, "show_effects", (), {"number": 2}),
@@ -1257,9 +1264,52 @@ def _flatten(node, prefix=""):
 
 
 def test_text_stops_at_255_characters():
-    """The scrolling text of the LED editor counts its characters in a byte."""
+    """The marquee counts its characters in a byte."""
     schema = SERVICE_SCHEMAS["text"]
     schema({CONF_DEVICE: "divoom_test", "text": "x" * 255})
 
     with pytest.raises(vol.Invalid):
         schema({CONF_DEVICE: "divoom_test", "text": "x" * 256})
+
+
+@pytest.mark.parametrize("classic", [{"font": "divoom.ttf"}, {"size": 16}, {"foreground_color": [250, 0, 0]}])
+async def test_text_service_rejects_the_background_file_with_a_classic_field(hass, classic):
+    assert await async_setup_component(hass, DOMAIN, {})
+    entry, service = register_device(hass)
+
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN, "text", {CONF_DEVICE: device_slug(entry), "text": "Hi", "file": "ha16.gif", **classic}, blocking=True
+        )
+    service._device.show_text.assert_not_called()
+
+
+async def test_text_service_takes_the_background_file_with_the_shared_fields(hass):
+    assert await async_setup_component(hass, DOMAIN, {})
+    entry, service = register_device(hass)
+
+    await hass.services.async_call(
+        DOMAIN, "text",
+        {CONF_DEVICE: device_slug(entry), "text": "Hi", "file": "ha16.gif", "background_color": [0, 0, 80], "time": 100, "speed": 20},
+        blocking=True,
+    )
+    service._device.show_text.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("device_types", "present"),
+    [(["ditoo"], True), (["pixoomax"], True), (["aurabox"], False), (["minitoo"], False), (["minitoo", "pixoo"], True), ([], True)],
+)
+async def test_marquee_section_follows_the_configured_device_types(hass, aioclient_mock, device_types, present):
+    """Only the devices with marquee scroll the text over a background file."""
+    aioclient_mock.post(CATALOG_URL.format("GetDialType"), json={"DialTypeList": []})
+    assert await async_setup_component(hass, DOMAIN, {})
+    for index, device_type in enumerate(device_types):
+        register_device(hass, mac="11:22:33:44:55:6{}".format(index), device_type=device_type)
+
+    await async_refresh_service_descriptions(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    fields = (await async_get_all_descriptions(hass))[DOMAIN]["text"]["fields"]
+    assert ("marquee" in fields) == present
+    assert "classic" in fields

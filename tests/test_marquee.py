@@ -1,19 +1,24 @@
-"""Unit tests for show_text: the scrolling text of the LED editor and the choice
+"""Unit tests for show_text: the marquee of the LED editor and the choice
 between it and the classic text."""
 from __future__ import annotations
 
 import logging
+import threading
+from types import SimpleNamespace
 
 import pytest
-from PIL import ImageFont
+from PIL import Image, ImageFont
 
 from custom_components.divoom.devices import divoom as divoom_module
 from custom_components.divoom.devices.aurabox import Aurabox
 from custom_components.divoom.devices.divoom import MARQUEE_FONT
+from custom_components.divoom.devices.minitoo import MiniToo
 from custom_components.divoom.devices.pixoo import Pixoo
+from custom_components.divoom.devices.pixoomax import PixooMax
 from tests.cases import DEVICE_CLASSES
+from tests.support import solid_color, solid_gif
 
-NATIVE_TYPES = {"Pixoo", "PixooMax", "Backpack", "Ditoo", "DitooMic", "Timoo", "Tivoo", "Timebox"}
+MARQUEE_TYPES = {"Pixoo", "PixooMax", "Backpack", "Ditoo", "DitooMic", "Timoo", "Tivoo", "Timebox"}
 
 
 def _recording_device(monkeypatch, device_cls=Pixoo):
@@ -30,12 +35,12 @@ def _units(text):
 
 
 def _font_args(calls):
-    return [args for command, args, _ in calls if command == "set led font"]
+    return [args for command, args, _ in calls if command == "set marquee font"]
 
 
-def test_native_text_follows_the_led_editor_devices():
-    native = {cls.__name__ for cls in DEVICE_CLASSES.values() if cls.native_text}
-    assert native == NATIVE_TYPES
+def test_marquee_follows_the_led_editor_devices():
+    marquee = {cls.__name__ for cls in DEVICE_CLASSES.values() if cls.marquee}
+    assert marquee == MARQUEE_TYPES
 
 
 def test_glyph_is_packed_as_columns_with_bit_0_at_the_top():
@@ -57,11 +62,11 @@ def test_marquee_sends_the_led_editor_sequence(monkeypatch):
     glyphs = _units("H") + device.process_glyph("H", fnt) + _units("i") + device.process_glyph("i", fnt)
     frame = [0xaa, 42, 0x00, 0x43, 0x00, 0x00, 0x01, 0x10, 0x20, 0x30] + [0] * 32
     assert calls == [
-        ("set movie play", [0x01], True),
-        ("set led font", [2, 0, 2] + glyphs, True),
-        ("set led word", [0x01, 2] + _units("Hi"), True),
-        ("set led word", [0x00, 15], True),
-        ("set movie frame", [0x00, 0x00, 42, 0x00] + frame, True),
+        ("set marquee", [0x01], True),
+        ("set marquee font", [2, 0, 2] + glyphs, True),
+        ("set marquee text", [0x01, 2] + _units("Hi"), True),
+        ("set marquee text", [0x00, 15], True),
+        ("set marquee frame", [0x00, 0x00, 42, 0x00] + frame, True),
     ]
 
 
@@ -92,20 +97,20 @@ def test_marquee_pauses_after_glyphs_and_text_unless_senddelay_is_longer(monkeyp
 def test_marquee_sends_the_speed(monkeypatch):
     device, calls = _recording_device(monkeypatch)
     device.show_text("Hi", None, speed=30)
-    assert ("set led word", [0x00, 30], True) in calls
+    assert ("set marquee text", [0x00, 30], True) in calls
 
 
 def test_marquee_replaces_chars_beyond_one_utf16_unit(monkeypatch):
     device, calls = _recording_device(monkeypatch)
     device.show_text("a\U0001F600b", None)
-    assert ("set led word", [0x01, 3] + _units("a b"), True) in calls
+    assert ("set marquee text", [0x01, 3] + _units("a b"), True) in calls
 
 
 def test_text_is_cut_to_255_chars(monkeypatch, caplog):
     device, calls = _recording_device(monkeypatch)
     with caplog.at_level(logging.WARNING):
         device.show_text("x" * 300, None)
-    assert ("set led word", [0x01, 255] + _units("x" * 255), True) in calls
+    assert ("set marquee text", [0x01, 255] + _units("x" * 255), True) in calls
     assert "keeping 255" in caplog.text
 
 
@@ -124,7 +129,7 @@ def test_devices_without_led_editor_take_the_classic_text(monkeypatch):
 
 
 @pytest.mark.parametrize("device_cls", [ # the others pack the time into 100ms steps
-    cls for cls in DEVICE_CLASSES.values() if cls.native_text], ids=lambda cls: cls.__name__)
+    cls for cls in DEVICE_CLASSES.values() if cls.marquee], ids=lambda cls: cls.__name__)
 def test_classic_speed_sets_the_frame_time(device_cls):
     device = device_cls(mac="11:22:33:44:55:66")
     for text in ("Hi", "Hello Home Assistant"): # the longer text scrolls in bigger steps
@@ -138,3 +143,132 @@ def _frame_times(encoded):
     frames, _ = encoded
     flags = 2 if frames[0][0][5] == 0x05 else 0 # the Pixoo-Max starts with two flag frames
     return [payload[3] | payload[4] << 8 for payload, _ in frames[flags:]]
+
+
+class _Threads:
+    """Records the threads show_marquee starts, without running them."""
+    def __init__(self, monkeypatch):
+        self.started = []
+        threads = self
+        class Thread:
+            def __init__(self, target, args, name, daemon):
+                self.target, self.args, self.daemon = target, args, daemon
+            def start(self):
+                threads.started.append(self)
+        monkeypatch.setattr(divoom_module, "threading", SimpleNamespace(Thread=Thread, Event=threading.Event))
+
+
+def _solid_frame(index):
+    return [0xaa, 42, 0x00, 0x43, 0x00, 0x00, 0x01, *solid_color(index)] + [0] * 32
+
+
+def _background_frames(calls):
+    return [args for command, args, _ in calls if command == "set marquee frame"]
+
+
+@pytest.mark.parametrize("device_cls", [Pixoo, PixooMax])
+def test_background_file_shows_its_first_frame_in_16x16(monkeypatch, tmp_path, device_cls):
+    device, calls = _recording_device(monkeypatch, device_cls)
+    threads = _Threads(monkeypatch)
+    device.show_text("Hi", None, file=solid_gif(str(tmp_path / "bg.gif"), 3, size=32))
+
+    assert _background_frames(calls) == [[0x00, 0x00, 42, 0x00] + _solid_frame(0)]
+    stop, frames = threads.started[0].args
+    assert threads.started[0].daemon and device.background is stop
+    assert [(frame, delay) for frame, delay in frames] == [(_solid_frame(index), 0.1) for index in range(3)]
+
+
+@pytest.mark.parametrize(("time", "duration", "delay"), [(None, 100, 0.1), (200, 100, 0.2), (30, 100, 0.06), (None, 20, 0.06)])
+def test_background_takes_time_over_the_gif_timing_with_at_least_60ms(monkeypatch, tmp_path, time, duration, delay):
+    device, _ = _recording_device(monkeypatch)
+    threads = _Threads(monkeypatch)
+    device.show_text("Hi", None, time=time, file=solid_gif(str(tmp_path / "bg.gif"), 2, duration=duration))
+    _, frames = threads.started[0].args
+    assert [frame_delay for _, frame_delay in frames] == [delay, delay]
+
+
+def test_static_background_file_does_not_stream(monkeypatch, tmp_path):
+    device, calls = _recording_device(monkeypatch)
+    threads = _Threads(monkeypatch)
+    path = str(tmp_path / "bg.png")
+    Image.new("RGB", (16, 16), solid_color(5)).save(path)
+    device.show_text("Hi", None, file=path)
+
+    assert _background_frames(calls) == [[0x00, 0x00, 42, 0x00] + _solid_frame(5)]
+    assert threads.started == [] and device.background is None
+
+
+class _Stop:
+    """A stop event that lets the stream run for a number of waits."""
+    def __init__(self, waits, set_after_wait=False):
+        self.waits, self.delays, self.set_after_wait = waits, [], set_after_wait
+    def wait(self, delay):
+        self.delays.append(delay)
+        return len(self.delays) > self.waits
+    def is_set(self):
+        return self.set_after_wait
+
+
+def test_stream_sends_the_frames_in_turn_after_the_time_of_the_one_before(monkeypatch):
+    device, calls = _recording_device(monkeypatch)
+    stop = _Stop(3)
+    device.stream_background(stop, [([0xaa, 1], 0.1), ([0xaa, 2], 0.2)])
+
+    assert stop.delays == [0.1, 0.2, 0.1, 0.2]
+    assert _background_frames(calls) == [[1, 0, 2, 0, 0xaa, 2], [2, 0, 2, 0, 0xaa, 1], [3, 0, 2, 0, 0xaa, 2]]
+
+
+def test_stream_sends_nothing_once_stopped_while_waiting_for_the_lock(monkeypatch):
+    device, calls = _recording_device(monkeypatch)
+    device.stream_background(_Stop(1, set_after_wait=True), [([0xaa, 1], 0.1), ([0xaa, 2], 0.1)])
+    assert calls == []
+
+
+def test_stream_ends_when_a_frame_is_not_sent(monkeypatch, caplog):
+    device, _ = _recording_device(monkeypatch)
+    monkeypatch.setattr(device, "send_command", lambda *args, **kwargs: 0)
+    stop = _Stop(5)
+    with caplog.at_level(logging.WARNING):
+        device.stream_background(stop, [([0xaa, 1], 0.1), ([0xaa, 2], 0.1)])
+    assert len(stop.delays) == 1
+    assert "background stopped" in caplog.text
+
+
+def test_stream_runs_until_stop_background(monkeypatch, tmp_path):
+    device, calls = _recording_device(monkeypatch)
+    sent = []
+    monkeypatch.setattr(device, "send_background_frame", lambda index, frame: sent.append(index) or (len(sent) < 3 or device.stop_background()))
+    device.show_text("Hi", None, time=60, file=solid_gif(str(tmp_path / "bg.gif"), 2))
+
+    stream = next(thread for thread in threading.enumerate() if thread.name.startswith("divoom background"))
+    stream.join(5)
+    assert not stream.is_alive()
+    assert sent == [0, 1, 2] and device.background is None
+
+
+@pytest.mark.parametrize("stop", ["disconnect", "show_marquee"])
+def test_disconnect_and_a_new_marquee_stop_the_background(monkeypatch, tmp_path, stop):
+    device, _ = _recording_device(monkeypatch)
+    _Threads(monkeypatch)
+    device.show_text("Hi", None, file=solid_gif(str(tmp_path / "bg.gif"), 2))
+    background = device.background
+
+    device.disconnect() if stop == "disconnect" else device.show_marquee("Ho")
+    assert background.is_set() and device.background is None
+
+
+@pytest.mark.parametrize(("device_cls", "classic"), [(Pixoo, {"color1": [255, 255, 255]}), (Aurabox, {})])
+def test_classic_text_ignores_the_background_file(monkeypatch, tmp_path, caplog, device_cls, classic):
+    device, calls = _recording_device(monkeypatch, device_cls)
+    with caplog.at_level(logging.WARNING):
+        device.show_text("Hi", None, file=solid_gif(str(tmp_path / "bg.gif"), 2), **classic)
+    assert {command for command, _, _ in calls} <= {"set image", "set animation frame"}
+    assert "ignoring it" in caplog.text
+
+
+def test_divoom128_text_ignores_the_background_file(monkeypatch, caplog):
+    device = MiniToo(mac="11:22:33:44:55:66")
+    monkeypatch.setattr(device, "send_media", lambda frames, speed: 1)
+    with caplog.at_level(logging.WARNING):
+        assert device.show_text("Hi", None, file="bg.gif")
+    assert "ignoring it" in caplog.text

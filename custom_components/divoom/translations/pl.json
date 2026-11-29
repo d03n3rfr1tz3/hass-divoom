@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Tekst",
-      "description": "Wyświetla przewijany tekst na urządzeniu Divoom. Wszystkie urządzenia oprócz Aurabox, Timebox Mini, MiniToo, Tiivoo 2 i FlowToo przewijają tekst samodzielnie, do 255 znaków. Pola klasycznego tekstu renderują go zamiast tego jako animację, w której dłuższy tekst lub szeroka czcionka mogą nie zmieścić się w limicie około 60 klatek.",
+      "description": "Wyświetla przewijany tekst na urządzeniu Divoom. Wszystkie urządzenia oprócz Aurabox, Timebox Mini, MiniToo, Tiivoo 2 i FlowToo przewijają tekst samodzielnie, do 255 znaków, na kolorze tła lub pliku tła. Pola klasycznego tekstu renderują go zamiast tego jako animację, w której dłuższy tekst lub szeroka czcionka mogą nie zmieścić się w limicie około 60 klatek.",
       "fields": {
         "device": {
           "name": "Urządzenie",
@@ -312,7 +312,7 @@
         },
         "time": {
           "name": "Czas klatki",
-          "description": "Czas w milisekundach między kolejnymi klatkami klasycznego tekstu. Ma pierwszeństwo przed prędkością."
+          "description": "Czas w milisekundach między kolejnymi klatkami klasycznego tekstu lub pliku tła. W klasycznym tekście ma pierwszeństwo przed prędkością. Plik tła domyślnie używa czasów z GIF-a, co najmniej 60 ms na klatkę."
         },
         "speed": {
           "name": "Prędkość",
@@ -325,12 +325,20 @@
         "background_color": {
           "name": "Kolor tła",
           "description": "Kolor tła. Domyślnie czarny. Tekst przewijany przez urządzenie pojawia się w odwróconym kolorze tła."
+        },
+        "file": {
+          "name": "Plik tła",
+          "description": "Statyczny lub animowany obraz za tekstem, względem skonfigurowanego katalogu multimediów, zamiast koloru tła. Animacja jest przesyłana dalej, dopóki urządzenie nie otrzyma innej akcji niż jasność."
         }
       },
       "sections": {
         "classic": {
           "name": "Klasyczny tekst",
           "description": "Renderuje tekst jako animację, na wszystkich urządzeniach. Każde z tych pól wybiera klasyczny tekst."
+        },
+        "marquee": {
+          "name": "Tekst urządzenia",
+          "description": "Tylko dla urządzeń, które przewijają tekst samodzielnie, i nie razem z klasycznym tekstem."
         }
       }
     },

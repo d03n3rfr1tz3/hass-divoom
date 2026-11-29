@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Tekst",
-      "description": "Toont schuivende tekst op een Divoom-apparaat. Alle apparaten behalve de Aurabox, de Timebox Mini, de MiniToo, de Tiivoo 2 en de FlowToo laten de tekst zelf schuiven, tot 255 tekens. De velden van de klassieke tekst tonen hem in plaats daarvan als animatie, waarbij een langere tekst of een breed lettertype mogelijk niet binnen de limiet van ongeveer 60 frames past.",
+      "description": "Toont schuivende tekst op een Divoom-apparaat. Alle apparaten behalve de Aurabox, de Timebox Mini, de MiniToo, de Tiivoo 2 en de FlowToo laten de tekst zelf schuiven, tot 255 tekens, over een achtergrondkleur of een achtergrondbestand. De velden van de klassieke tekst tonen hem in plaats daarvan als animatie, waarbij een langere tekst of een breed lettertype mogelijk niet binnen de limiet van ongeveer 60 frames past.",
       "fields": {
         "device": {
           "name": "Apparaat",
@@ -312,7 +312,7 @@
         },
         "time": {
           "name": "Framewisseltijd",
-          "description": "De tijd in milliseconden tussen elk frame van de klassieke tekst. Gaat voor de snelheid."
+          "description": "De tijd in milliseconden tussen elk frame van de klassieke tekst of van het achtergrondbestand. Bij de klassieke tekst gaat hij voor de snelheid. Het achtergrondbestand volgt standaard de timing van de GIF, met minstens 60 ms per frame."
         },
         "speed": {
           "name": "Snelheid",
@@ -325,12 +325,20 @@
         "background_color": {
           "name": "Achtergrondkleur",
           "description": "De kleur van de achtergrond. Standaard zwart. Tekst die het apparaat zelf laat schuiven, verschijnt in de omgekeerde achtergrondkleur."
+        },
+        "file": {
+          "name": "Achtergrondbestand",
+          "description": "Een statische of geanimeerde afbeelding achter de tekst, relatief ten opzichte van de ingestelde mediamap, in plaats van de achtergrondkleur. Een animatie blijft streamen totdat het apparaat een andere actie dan de helderheid krijgt."
         }
       },
       "sections": {
         "classic": {
           "name": "Klassieke tekst",
           "description": "Toont de tekst als animatie, op alle apparaten. Elk van deze velden kiest de klassieke tekst."
+        },
+        "marquee": {
+          "name": "Apparaattekst",
+          "description": "Alleen voor de apparaten die de tekst zelf laten schuiven, en niet samen met de klassieke tekst."
         }
       }
     },
