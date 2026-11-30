@@ -681,7 +681,7 @@ The devices with marquee use it, unless one of the classic parameters `font` or 
 | `background_color` |          | The color of the background alone. Accepts an array of RGB color values. Defaults to black. |
 | `font`             |          | Classic only. The font name or filename of the font that should be used. Defaults to a generic font. |
 | `size`             |          | Classic only. The font size in pixels. Defaults to the screen size of the device. |
-| `file`             |          | Marquee only. A static or animated image behind the text, relative to the configured media_directory, in place of the background color. It is always shown in 16x16 with up to 127 colors. An animation keeps streaming until the device gets another action than `brightness`, so it stops when the connection ends. |
+| `file`             |          | Marquee only. A static or animated image behind the text, relative to the configured media_directory, in place of the background color. It is always shown in 16x16 with up to 127 colors over all its frames. An animation keeps streaming until the device gets another action than `brightness`, so it stops when the connection ends. |
 
 `file` does not go together with a classic parameter, the action rejects that. The notify service shows the classic text then and ignores the `file`, as it does on devices without marquee. The UI only shows `file` with a device with marquee configured.
 

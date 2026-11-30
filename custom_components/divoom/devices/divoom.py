@@ -1029,13 +1029,15 @@ class Divoom:
         if file is not None:
             with Image.open(file) as img:
                 decoded = self.decode_image(img, (16, 16), time)
-        frames = [(self.make_frame(self.process_frame(*self.marquee_palette(pixels, colors, color1), 0, 2, 0x43, False))[0], max(60, frameTime) / 1000)
-            for pixels, colors, _, frameTime in decoded] # 0 colors means 256, framesCount 2 keeps the time
+        pixels, palette = self.marquee_palette([(framePixels, colors) for framePixels, colors, _, _ in decoded], color1)
+        first = self.make_frame(self.process_frame(pixels[0], palette, 0, 2, 0x43, False))[0] # 0 colors means 256, framesCount 2 keeps the time
+        frames = [(self.make_frame([0x43, 0x00, 0x01, 0x00] + framePixels)[0], max(60, frameTime) / 1000)
+            for framePixels, (_, _, _, frameTime) in zip(pixels, decoded)] # flag 1 keeps the colors, only it shows the text
 
         self.send_command("set marquee", [0x01], skipRead=True)
         self.send_command("set marquee text", [0x00, speed], skipRead=True)
 
-        result = self.send_background_frame(0, frames[0][0])
+        result = self.send_background_frame(0, first)
         for offset in range(0, count + 1, 5): # a count divisible by 5 ends with an empty packet
             chars = range(offset, min(offset + 5, count))
             args = [count, offset, len(chars)]
@@ -1079,16 +1081,25 @@ class Divoom:
             self.background.set()
             self.background = None
 
-    def marquee_palette(self, pixels, colors, text=None):
-        """Pixels and 256 colors for a background frame of the marquee. The device draws
-        the text over index i in the color at i + 127, which is text or the inverted color at i.
-        So the background keeps 127 colors, the others take the nearest of them."""
+    def marquee_palette(self, frames, text=None):
+        """Pixels of each (pixels, colors) frame over 256 colors that all frames share. The device
+        draws the text over index i in the color at i + 127, which is text or the inverted color at i.
+        So the background keeps 127 colors, quantized over all frames if there are more."""
+        rgb = [tuple(frameColors[pixel][:3]) for framePixels, frameColors in frames for pixel in framePixels]
+        colors = list(dict.fromkeys(rgb))
         if len(colors) > 127:
-            nearest = {}
-            for index in set(pixel for pixel in pixels if pixel >= 127):
-                nearest[index] = min(range(127), key=lambda other: sum((a - b) ** 2 for a, b in zip(colors[index], colors[other])))
-            pixels = [nearest.get(pixel, pixel) for pixel in pixels]
-        
+            with Image.new("RGB", (len(rgb), 1)) as img:
+                img.putdata(rgb)
+                with img.quantize(127, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) as quantized:
+                    indices = list(quantized.tobytes())
+                    palette = quantized.getpalette()[:3 * 127]
+            colors = [tuple(palette[start:start + 3]) for start in range(0, len(palette), 3)]
+        else:
+            position = {color: index for index, color in enumerate(colors)}
+            indices = [position[color] for color in rgb]
+        rest = iter(indices)
+        pixels = [[next(rest) for _ in framePixels] for framePixels, _ in frames]
+
         background = [list(color) for color in colors[:127]] + [[0x00, 0x00, 0x00]] * (127 - min(127, len(colors)))
         over = [list(text[:3]) if text is not None else self.invert_color(color) for color in background]
         return pixels, background + over + over[-1:] * 2

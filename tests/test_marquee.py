@@ -54,11 +54,17 @@ def test_space_is_an_empty_glyph():
     assert glyph == [0] * 32
 
 
-def _marquee_frame(background, text=None, pixels=None):
-    """A frame of 256 colors: the background at 0, the text over index i at i + 127."""
-    over = text or [0xff - value for value in background]
-    palette = [background] + [[0, 0, 0]] * 126 + [over] + [text or [0xff] * 3] * 128
+def _marquee_frame(backgrounds, text=None, pixels=None):
+    """Frame 0 with 256 colors: the backgrounds from 0, the text over index i at i + 127."""
+    over = [text or [0xff - value for value in background] for background in backgrounds]
+    padding = 127 - len(backgrounds)
+    palette = backgrounds + [[0, 0, 0]] * padding + over + [text or [0xff] * 3] * (padding + 2)
     return [0xaa, 0x07, 0x04, 0x43, 0x00, 0x00, 0x00] + sum(palette, []) + (pixels or [0] * 256)
+
+
+def _pixel_frame(pixels=None):
+    """A frame without colors, keeping those of frame 0."""
+    return [0xaa, 0x07, 0x01, 0x43, 0x00, 0x01, 0x00] + (pixels or [0] * 256)
 
 
 def test_marquee_sends_the_led_editor_sequence(monkeypatch):
@@ -67,43 +73,53 @@ def test_marquee_sends_the_led_editor_sequence(monkeypatch):
 
     fnt = ImageFont.truetype(MARQUEE_FONT, 16)
     glyphs = _units("H") + device.process_glyph("H", fnt) + _units("i") + device.process_glyph("i", fnt)
-    frame = _marquee_frame([0x10, 0x20, 0x30])
-    assert len(frame) == 0x407
+    frame = _marquee_frame([[0x10, 0x20, 0x30]])
+    assert len(frame) == 0x407 and len(_pixel_frame()) == 0x107
     assert calls == [
         ("set marquee", [0x01], True),
         ("set marquee text", [0x00, 15], True),
         ("set marquee frame", [0x00, 0x00, 0x07, 0x04] + frame, True),
         ("set marquee font", [2, 0, 2] + glyphs, True),
         ("set marquee text", [0x01, 2] + _units("Hi"), True),
-        ("set marquee frame", [0x01, 0x00, 0x07, 0x04] + frame, True), # the text shows from frame 1 on
+        ("set marquee frame", [0x01, 0x00, 0x07, 0x01] + _pixel_frame(), True), # the text shows from a frame without colors on
     ]
 
 
 def test_marquee_text_takes_color1(monkeypatch):
     device, calls = _recording_device(monkeypatch)
     device.show_text("Hi", None, color1=[250, 0, 0])
-    assert _background_frames(calls)[0] == [0x00, 0x00, 0x07, 0x04] + _marquee_frame([0, 0, 0], [250, 0, 0])
+    assert _background_frames(calls)[0] == [0x00, 0x00, 0x07, 0x04] + _marquee_frame([[0, 0, 0]], [250, 0, 0])
 
 
 def test_marquee_palette_puts_the_text_color_over_every_background_index():
-    pixels, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette([0, 1], [[1, 2, 3], [4, 5, 6]], [9, 9, 9])
-    assert pixels == [0, 1]
+    pixels, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette([([0, 1], [[1, 2, 3], [4, 5, 6]])], [9, 9, 9])
+    assert pixels == [[0, 1]]
     assert palette == [[1, 2, 3], [4, 5, 6]] + [[0, 0, 0]] * 125 + [[9, 9, 9]] * 129
 
 
 def test_marquee_palette_inverts_each_background_color_without_text_color():
     colors = [[index, 2 * index, 255 - index] for index in range(127)]
-    _, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette([0], colors)
+    _, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette([(list(range(127)), colors)])
     assert palette[:127] == colors
     assert palette[127:254] == [[255 - r, 255 - g, 255 - b] for r, g, b in colors]
     assert palette[254:] == [palette[253]] * 2
 
 
-def test_marquee_palette_keeps_127_colors_and_maps_the_others_to_the_nearest():
+def test_marquee_palette_is_shared_by_all_frames():
+    pixels, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette(
+        [([0, 1], [[1, 1, 1], [2, 2, 2]]), ([0, 1], [[3, 3, 3], [1, 1, 1]])])
+    assert pixels == [[0, 1], [2, 0]]
+    assert palette[:3] == [[1, 1, 1], [2, 2, 2], [3, 3, 3]]
+
+
+def test_marquee_palette_quantizes_more_than_127_colors_over_all_frames():
     colors = [[index, 0, 0] for index in range(200)]
-    pixels, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette(list(range(200)), colors, [0, 0, 255])
-    assert pixels == list(range(127)) + [126] * 73
-    assert len(palette) == 256 and palette[:127] == colors[:127]
+    frames = [(list(range(100)), colors[:100]), (list(range(100)), colors[100:])]
+    pixels, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette(frames, [0, 0, 255])
+    assert len(palette) == 256 and palette[127:] == [[0, 0, 255]] * 129
+    assert all(pixel < 127 for frame in pixels for pixel in frame)
+    assert all(abs(palette[pixel][0] - original) <= 2 and palette[pixel][1:] == [0, 0]
+        for original, pixel in enumerate(pixels[0] + pixels[1]))
 
 
 @pytest.mark.parametrize(("count", "packets"), [
@@ -201,10 +217,6 @@ class _Threads:
         monkeypatch.setattr(divoom_module, "threading", SimpleNamespace(Thread=Thread, Event=threading.Event))
 
 
-def _solid_frame(index):
-    return _marquee_frame(list(solid_color(index)))
-
-
 def _background_frames(calls):
     return [args for command, args, _ in calls if command == "set marquee frame"]
 
@@ -215,10 +227,10 @@ def test_background_file_shows_its_first_frame_in_16x16(monkeypatch, tmp_path, d
     threads = _Threads(monkeypatch)
     device.show_text("Hi", None, file=solid_gif(str(tmp_path / "bg.gif"), 3, size=32))
 
-    assert _background_frames(calls) == [[0x00, 0x00, 0x07, 0x04] + _solid_frame(0)]
+    assert _background_frames(calls) == [[0x00, 0x00, 0x07, 0x04] + _marquee_frame([list(solid_color(index)) for index in range(3)])]
     stop, frames = threads.started[0].args
     assert threads.started[0].daemon and device.background is stop
-    assert [(frame, delay) for frame, delay in frames] == [(_solid_frame(index), 0.1) for index in range(3)]
+    assert [(frame, delay) for frame, delay in frames] == [(_pixel_frame([index] * 256), 0.1) for index in range(3)]
 
 
 @pytest.mark.parametrize(("time", "duration", "delay"), [(None, 100, 0.1), (200, 100, 0.2), (30, 100, 0.06), (None, 20, 0.06)])
@@ -237,7 +249,8 @@ def test_static_background_file_sends_frame_1_and_does_not_stream(monkeypatch, t
     Image.new("RGB", (16, 16), solid_color(5)).save(path)
     device.show_text("Hi", None, file=path)
 
-    assert _background_frames(calls) == [[index, 0x00, 0x07, 0x04] + _solid_frame(5) for index in (0, 1)]
+    assert _background_frames(calls) == [[0x00, 0x00, 0x07, 0x04] + _marquee_frame([list(solid_color(5))]),
+                                         [0x01, 0x00, 0x07, 0x01] + _pixel_frame()]
     assert threads.started == [] and device.background is None
 
 
