@@ -565,7 +565,7 @@ class Divoom:
         return decoded
     
     def process_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None):
-        if color1 is None or len(color1) < 3: color1 = [0xff, 0xff, 0xff]
+        if color1 is None or len(color1) < 3: color1 = self.invert_color(color2)
         if color2 is None or len(color2) < 3: color2 = [0x01, 0x01, 0x01]
 
         decoded = []
@@ -997,54 +997,56 @@ class Divoom:
         self.unsupported("the temperature mode")
 
     def show_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None, file=None):
-        """Show scrolling text on the Divoom device. Without font, size and text color,
+        """Show scrolling text on the Divoom device. Without font and size,
         devices with marquee show it as their marquee."""
         if len(text) > 255:
             self.logger.warning("{0}: text has {1} characters, keeping 255".format(self.type, len(text)))
             text = text[:255]
         if speed is not None: speed = min(30, max(1, int(speed))) # notify skips the schema
-        if self.marquee and font is None and size is None and color1 is None:
-            return self.show_marquee(text, color=color2, speed=speed, file=file, time=time)
+        if self.marquee and font is None and size is None:
+            return self.show_marquee(text, color1=color1, color2=color2, speed=speed, file=file, time=time)
         if file is not None:
             self.logger.warning("{0}: the classic text has no background file, ignoring it".format(self.type))
         frames, framesCount = self.process_text(text, font, size=size, time=time, color1=color1, color2=color2, speed=speed)
         return self.send_frames(frames, framesCount)
 
-    def show_marquee(self, text, color=None, speed=None, file=None, time=None):
+    def show_marquee(self, text, color1=None, color2=None, speed=None, file=None, time=None):
         """Show text as the marquee of the LED editor. The device draws and scrolls
-        the text itself, inverted over a background of one color or the frames of file,
-        which keep streaming until stop_background."""
+        the text itself in color1, or inverted without it, over a background of color2
+        or the frames of file, which keep streaming until stop_background."""
         self.stop_background()
-        if color is None or len(color) < 3: color = [0x00, 0x00, 0x00]
+
+        if color1 is not None and len(color1) < 3: color1 = None
+        if color2 is None or len(color2) < 3: color2 = [0x00, 0x00, 0x00]
         if speed is None: speed = 15
+
         text = "".join(char if ord(char) <= 0xffff else " " for char in text) # one UTF-16 unit per char
         units = list(text.encode("utf-16-le"))
         fnt = ImageFont.truetype(MARQUEE_FONT, 16)
         count = len(text)
 
-        decoded = [([0] * 256, [color], 1, 0)]
+        decoded = [([0] * 256, [color2], 1, 0)]
         if file is not None:
             with Image.open(file) as img:
                 decoded = self.decode_image(img, (16, 16), time)
-        frames = [(self.make_frame(self.process_frame(pixels, colors, colorCount, 2, 0x43, False))[0], max(60, frameTime) / 1000)
-            for pixels, colors, colorCount, frameTime in decoded] # framesCount 2 keeps the time
+        frames = [(self.make_frame(self.process_frame(*self.marquee_palette(pixels, colors, color1), 0, 2, 0x43, False))[0], max(60, frameTime) / 1000)
+            for pixels, colors, _, frameTime in decoded] # 0 colors means 256, framesCount 2 keeps the time
 
-        self.send_command("set marquee", [0x01], skipRead=True) # same order as the app
-        self.pause_marquee()
+        self.send_command("set marquee", [0x01], skipRead=True)
         self.send_command("set marquee text", [0x00, speed], skipRead=True)
-        self.pause_marquee()
+
         result = self.send_background_frame(0, frames[0][0])
-        self.pause_marquee()
         for offset in range(0, count + 1, 5): # a count divisible by 5 ends with an empty packet
             chars = range(offset, min(offset + 5, count))
             args = [count, offset, len(chars)]
             for index in chars:
                 args += units[index * 2:index * 2 + 2] + self.process_glyph(text[index], fnt)
             self.send_command("set marquee font", args, skipRead=True)
-            self.pause_marquee()
         self.send_command("set marquee text", [0x01, count] + units, skipRead=True)
-        self.pause_marquee()
-        if len(frames) > 1:
+
+        if len(frames) == 1:
+            self.send_background_frame(1, frames[0][0]) # the device shows the text from frame 1 on
+        else:
             self.background = threading.Event()
             threading.Thread(target=self.stream_background, args=(self.background, frames), name="divoom background {0}".format(self.mac), daemon=True).start()
         return result
@@ -1077,9 +1079,24 @@ class Divoom:
             self.background.set()
             self.background = None
 
-    def pause_marquee(self):
-        """The app waits 40ms after every packet of the LED editor, a longer senddelay waits anyway"""
-        if self.senddelay < 0.04: time.sleep(0.04)
+    def marquee_palette(self, pixels, colors, text=None):
+        """Pixels and 256 colors for a background frame of the marquee. The device draws
+        the text over index i in the color at i + 127, which is text or the inverted color at i.
+        So the background keeps 127 colors, the others take the nearest of them."""
+        if len(colors) > 127:
+            nearest = {}
+            for index in set(pixel for pixel in pixels if pixel >= 127):
+                nearest[index] = min(range(127), key=lambda other: sum((a - b) ** 2 for a, b in zip(colors[index], colors[other])))
+            pixels = [nearest.get(pixel, pixel) for pixel in pixels]
+        
+        background = [list(color) for color in colors[:127]] + [[0x00, 0x00, 0x00]] * (127 - min(127, len(colors)))
+        over = [list(text[:3]) if text is not None else self.invert_color(color) for color in background]
+        return pixels, background + over + over[-1:] * 2
+
+    def invert_color(self, color):
+        """The inverse of color, white for none"""
+        if color is None or len(color) < 3: return [0xff, 0xff, 0xff]
+        return [0xff - value for value in color[:3]]
 
     def process_glyph(self, char, font):
         """Render char into a 16x16 cell, packed as 16 columns of LE16 with bit 0 at the top"""
@@ -1087,8 +1104,9 @@ class Divoom:
             drw = ImageDraw.Draw(img)
             drw.fontmode = "1"
             drw.text((0, -1), char, font=font, fill=1)
-            pix = img.load()
+
             result = []
+            pix = img.load()
             for x in range(16):
                 column = sum(1 << y for y in range(16) if pix[x, y])
                 result += column.to_bytes(2, byteorder='little')

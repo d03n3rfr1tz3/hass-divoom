@@ -160,6 +160,10 @@ text:
           min: 1
           max: 30
           mode: slider
+    foreground_color:
+      example: [250, 0, 0]
+      selector:
+        color_rgb:
     background_color:
       example: [0, 0, 0]
       selector:
@@ -178,10 +182,6 @@ text:
               min: 1
               unit_of_measurement: px
               mode: box
-        foreground_color:
-          example: [250, 0, 0]
-          selector:
-            color_rgb:
     marquee:
       collapsed: false
       fields:

@@ -320,11 +320,11 @@
         },
         "foreground_color": {
           "name": "Text color",
-          "description": "The color of the text. Defaults to white."
+          "description": "The color of the text. Defaults to the inverted background color, over a background file pixel by pixel."
         },
         "background_color": {
           "name": "Background color",
-          "description": "The color of the background. Defaults to black. Text scrolled by the device shows in the inverted background color."
+          "description": "The color of the background. Defaults to black."
         },
         "file": {
           "name": "Background file",

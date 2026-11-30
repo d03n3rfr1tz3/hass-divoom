@@ -320,11 +320,11 @@
         },
         "foreground_color": {
           "name": "Textfarbe",
-          "description": "Die Farbe des Texts. Standardmäßig Weiß."
+          "description": "Die Farbe des Texts. Standardmäßig die invertierte Hintergrundfarbe, über einer Hintergrunddatei Pixel für Pixel."
         },
         "background_color": {
           "name": "Hintergrundfarbe",
-          "description": "Die Farbe des Hintergrunds. Standardmäßig Schwarz. Lässt das Gerät den Text selbst laufen, erscheint er in der invertierten Hintergrundfarbe."
+          "description": "Die Farbe des Hintergrunds. Standardmäßig Schwarz."
         },
         "file": {
           "name": "Hintergrunddatei",

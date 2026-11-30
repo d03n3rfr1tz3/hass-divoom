@@ -320,11 +320,11 @@
         },
         "foreground_color": {
           "name": "Kolor tekstu",
-          "description": "Kolor tekstu. Domyślnie biały."
+          "description": "Kolor tekstu. Domyślnie odwrócony kolor tła, nad plikiem tła piksel po pikselu."
         },
         "background_color": {
           "name": "Kolor tła",
-          "description": "Kolor tła. Domyślnie czarny. Tekst przewijany przez urządzenie pojawia się w odwróconym kolorze tła."
+          "description": "Kolor tła. Domyślnie czarny."
         },
         "file": {
           "name": "Plik tła",

@@ -1272,7 +1272,7 @@ def test_text_stops_at_255_characters():
         schema({CONF_DEVICE: "divoom_test", "text": "x" * 256})
 
 
-@pytest.mark.parametrize("classic", [{"font": "divoom.ttf"}, {"size": 16}, {"foreground_color": [250, 0, 0]}])
+@pytest.mark.parametrize("classic", [{"font": "divoom.ttf"}, {"size": 16}])
 async def test_text_service_rejects_the_background_file_with_a_classic_field(hass, classic):
     assert await async_setup_component(hass, DOMAIN, {})
     entry, service = register_device(hass)
@@ -1290,7 +1290,7 @@ async def test_text_service_takes_the_background_file_with_the_shared_fields(has
 
     await hass.services.async_call(
         DOMAIN, "text",
-        {CONF_DEVICE: device_slug(entry), "text": "Hi", "file": "ha16.gif", "background_color": [0, 0, 80], "time": 100, "speed": 20},
+        {CONF_DEVICE: device_slug(entry), "text": "Hi", "file": "ha16.gif", "foreground_color": [250, 0, 0], "background_color": [0, 0, 80], "time": 100, "speed": 20},
         blocking=True,
     )
     service._device.show_text.assert_called_once()

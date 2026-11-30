@@ -299,8 +299,8 @@ SERVICE_SCHEMAS = {
 
 def _marquee_or_classic(value):
     """The background file only goes with the text scrolled by the device."""
-    if PARAM_FILE in value and value.keys() & {PARAM_FONT, PARAM_SIZE, PARAM_FOREGROUND_COLOR}:
-        raise vol.Invalid("file does not go with font, size or foreground_color")
+    if PARAM_FILE in value and value.keys() & {PARAM_FONT, PARAM_SIZE}:
+        raise vol.Invalid("file does not go with font or size")
     return value
 
 SERVICE_RULES = {

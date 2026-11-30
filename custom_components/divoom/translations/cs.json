@@ -320,11 +320,11 @@
         },
         "foreground_color": {
           "name": "Barva textu",
-          "description": "Barva textu. Ve výchozím nastavení bílá."
+          "description": "Barva textu. Ve výchozím nastavení invertovaná barva pozadí, nad souborem pozadí pixel po pixelu."
         },
         "background_color": {
           "name": "Barva pozadí",
-          "description": "Barva pozadí. Ve výchozím nastavení černá. Text, který posouvá zařízení, se zobrazí v invertované barvě pozadí."
+          "description": "Barva pozadí. Ve výchozím nastavení černá."
         },
         "file": {
           "name": "Soubor pozadí",

@@ -54,20 +54,56 @@ def test_space_is_an_empty_glyph():
     assert glyph == [0] * 32
 
 
+def _marquee_frame(background, text=None, pixels=None):
+    """A frame of 256 colors: the background at 0, the text over index i at i + 127."""
+    over = text or [0xff - value for value in background]
+    palette = [background] + [[0, 0, 0]] * 126 + [over] + [text or [0xff] * 3] * 128
+    return [0xaa, 0x07, 0x04, 0x43, 0x00, 0x00, 0x00] + sum(palette, []) + (pixels or [0] * 256)
+
+
 def test_marquee_sends_the_led_editor_sequence(monkeypatch):
     device, calls = _recording_device(monkeypatch)
     device.show_text("Hi", None, color2=[0x10, 0x20, 0x30])
 
     fnt = ImageFont.truetype(MARQUEE_FONT, 16)
     glyphs = _units("H") + device.process_glyph("H", fnt) + _units("i") + device.process_glyph("i", fnt)
-    frame = [0xaa, 42, 0x00, 0x43, 0x00, 0x00, 0x01, 0x10, 0x20, 0x30] + [0] * 32
+    frame = _marquee_frame([0x10, 0x20, 0x30])
+    assert len(frame) == 0x407
     assert calls == [
         ("set marquee", [0x01], True),
         ("set marquee text", [0x00, 15], True),
-        ("set marquee frame", [0x00, 0x00, 42, 0x00] + frame, True),
+        ("set marquee frame", [0x00, 0x00, 0x07, 0x04] + frame, True),
         ("set marquee font", [2, 0, 2] + glyphs, True),
         ("set marquee text", [0x01, 2] + _units("Hi"), True),
+        ("set marquee frame", [0x01, 0x00, 0x07, 0x04] + frame, True), # the text shows from frame 1 on
     ]
+
+
+def test_marquee_text_takes_color1(monkeypatch):
+    device, calls = _recording_device(monkeypatch)
+    device.show_text("Hi", None, color1=[250, 0, 0])
+    assert _background_frames(calls)[0] == [0x00, 0x00, 0x07, 0x04] + _marquee_frame([0, 0, 0], [250, 0, 0])
+
+
+def test_marquee_palette_puts_the_text_color_over_every_background_index():
+    pixels, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette([0, 1], [[1, 2, 3], [4, 5, 6]], [9, 9, 9])
+    assert pixels == [0, 1]
+    assert palette == [[1, 2, 3], [4, 5, 6]] + [[0, 0, 0]] * 125 + [[9, 9, 9]] * 129
+
+
+def test_marquee_palette_inverts_each_background_color_without_text_color():
+    colors = [[index, 2 * index, 255 - index] for index in range(127)]
+    _, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette([0], colors)
+    assert palette[:127] == colors
+    assert palette[127:254] == [[255 - r, 255 - g, 255 - b] for r, g, b in colors]
+    assert palette[254:] == [palette[253]] * 2
+
+
+def test_marquee_palette_keeps_127_colors_and_maps_the_others_to_the_nearest():
+    colors = [[index, 0, 0] for index in range(200)]
+    pixels, palette = Pixoo(mac="11:22:33:44:55:66").marquee_palette(list(range(200)), colors, [0, 0, 255])
+    assert pixels == list(range(127)) + [126] * 73
+    assert len(palette) == 256 and palette[:127] == colors[:127]
 
 
 @pytest.mark.parametrize(("count", "packets"), [
@@ -79,19 +115,6 @@ def test_glyphs_go_in_packets_of_five(monkeypatch, count, packets):
     font_args = _font_args(calls)
     assert [(args[1], args[2]) for args in font_args] == packets
     assert all(args[0] == count and len(args) == 3 + 34 * args[2] for args in font_args)
-
-
-def test_marquee_pauses_after_every_packet_unless_senddelay_is_longer(monkeypatch):
-    device, _ = _recording_device(monkeypatch)
-    pauses = []
-    monkeypatch.setattr(divoom_module.time, "sleep", pauses.append)
-    device.show_text("x" * 7, None)
-    assert pauses == [0.04] * 6 # start, speed, frame, two glyph packets, text
-
-    pauses.clear()
-    device.senddelay = 0.05
-    device.show_text("x" * 7, None)
-    assert pauses == []
 
 
 def test_marquee_sends_the_speed(monkeypatch):
@@ -114,12 +137,32 @@ def test_text_is_cut_to_255_chars(monkeypatch, caplog):
     assert "keeping 255" in caplog.text
 
 
-@pytest.mark.parametrize("classic", [{"size": 12}, {"color1": [255, 255, 255]}, {"font": MARQUEE_FONT}])
+@pytest.mark.parametrize("classic", [{"size": 12}, {"font": MARQUEE_FONT}])
 def test_classic_fields_select_the_classic_text(monkeypatch, classic):
     device, calls = _recording_device(monkeypatch)
     font = classic.pop("font", None)
     device.show_text("Hi", font, **classic)
     assert {command for command, _, _ in calls} <= {"set image", "set animation frame"}
+
+
+@pytest.mark.parametrize(("color1", "color2", "text"), [
+    (None, None, [255, 255, 255]), (None, [255, 0, 0], [0, 255, 255]), ([250, 0, 0], [255, 0, 0], [250, 0, 0])])
+def test_classic_text_color_defaults_to_the_inverted_background(monkeypatch, color1, color2, text):
+    device = Pixoo(mac="11:22:33:44:55:66")
+    colors = []
+    convert = device.convert_color
+    monkeypatch.setattr(device, "convert_color", lambda color: colors.append(list(color)) or convert(color))
+    device.process_text("Hi", None, color1=color1, color2=color2)
+    assert text in colors
+
+
+@pytest.mark.parametrize(("color2", "text"), [(None, (255, 255, 255)), ([255, 0, 0], (0, 255, 255))])
+def test_divoom128_text_color_defaults_to_the_inverted_background(monkeypatch, color2, text):
+    device = MiniToo(mac="11:22:33:44:55:66")
+    images = []
+    monkeypatch.setattr(device, "send_media", lambda frames, speed: images.extend(frames) or 1)
+    device.show_text("Hi", None, color2=color2)
+    assert text in {color for _, color in images[0].getcolors(1 << 16)}
 
 
 def test_devices_without_led_editor_take_the_classic_text(monkeypatch):
@@ -159,7 +202,7 @@ class _Threads:
 
 
 def _solid_frame(index):
-    return [0xaa, 42, 0x00, 0x43, 0x00, 0x00, 0x01, *solid_color(index)] + [0] * 32
+    return _marquee_frame(list(solid_color(index)))
 
 
 def _background_frames(calls):
@@ -172,7 +215,7 @@ def test_background_file_shows_its_first_frame_in_16x16(monkeypatch, tmp_path, d
     threads = _Threads(monkeypatch)
     device.show_text("Hi", None, file=solid_gif(str(tmp_path / "bg.gif"), 3, size=32))
 
-    assert _background_frames(calls) == [[0x00, 0x00, 42, 0x00] + _solid_frame(0)]
+    assert _background_frames(calls) == [[0x00, 0x00, 0x07, 0x04] + _solid_frame(0)]
     stop, frames = threads.started[0].args
     assert threads.started[0].daemon and device.background is stop
     assert [(frame, delay) for frame, delay in frames] == [(_solid_frame(index), 0.1) for index in range(3)]
@@ -187,14 +230,14 @@ def test_background_takes_time_over_the_gif_timing_with_at_least_60ms(monkeypatc
     assert [frame_delay for _, frame_delay in frames] == [delay, delay]
 
 
-def test_static_background_file_does_not_stream(monkeypatch, tmp_path):
+def test_static_background_file_sends_frame_1_and_does_not_stream(monkeypatch, tmp_path):
     device, calls = _recording_device(monkeypatch)
     threads = _Threads(monkeypatch)
     path = str(tmp_path / "bg.png")
     Image.new("RGB", (16, 16), solid_color(5)).save(path)
     device.show_text("Hi", None, file=path)
 
-    assert _background_frames(calls) == [[0x00, 0x00, 42, 0x00] + _solid_frame(5)]
+    assert _background_frames(calls) == [[index, 0x00, 0x07, 0x04] + _solid_frame(5) for index in (0, 1)]
     assert threads.started == [] and device.background is None
 
 
@@ -257,7 +300,7 @@ def test_disconnect_and_a_new_marquee_stop_the_background(monkeypatch, tmp_path,
     assert background.is_set() and device.background is None
 
 
-@pytest.mark.parametrize(("device_cls", "classic"), [(Pixoo, {"color1": [255, 255, 255]}), (Aurabox, {})])
+@pytest.mark.parametrize(("device_cls", "classic"), [(Pixoo, {"size": 16}), (Aurabox, {})])
 def test_classic_text_ignores_the_background_file(monkeypatch, tmp_path, caplog, device_cls, classic):
     device, calls = _recording_device(monkeypatch, device_cls)
     with caplog.at_level(logging.WARNING):

@@ -320,11 +320,11 @@
         },
         "foreground_color": {
           "name": "Couleur du texte",
-          "description": "La couleur du texte. Blanc par défaut."
+          "description": "La couleur du texte. Par défaut, la couleur d'arrière-plan inversée, pixel par pixel sur un fichier d'arrière-plan."
         },
         "background_color": {
           "name": "Couleur d'arrière-plan",
-          "description": "La couleur de l'arrière-plan. Noir par défaut. Le texte que l'appareil fait défiler apparaît dans la couleur d'arrière-plan inversée."
+          "description": "La couleur de l'arrière-plan. Noir par défaut."
         },
         "file": {
           "name": "Fichier d'arrière-plan",

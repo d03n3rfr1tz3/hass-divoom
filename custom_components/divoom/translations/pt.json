@@ -320,11 +320,11 @@
         },
         "foreground_color": {
           "name": "Cor do texto",
-          "description": "A cor do texto. Branco por predefinição."
+          "description": "A cor do texto. Por predefinição, a cor de fundo invertida, píxel a píxel sobre um ficheiro de fundo."
         },
         "background_color": {
           "name": "Cor de fundo",
-          "description": "A cor do fundo. Preto por predefinição. O texto que o dispositivo desliza aparece na cor de fundo invertida."
+          "description": "A cor do fundo. Preto por predefinição."
         },
         "file": {
           "name": "Ficheiro de fundo",

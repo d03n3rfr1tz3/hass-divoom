@@ -320,11 +320,11 @@
         },
         "foreground_color": {
           "name": "Colore del testo",
-          "description": "Il colore del testo. Bianco per impostazione predefinita."
+          "description": "Il colore del testo. Per impostazione predefinita il colore di sfondo invertito, pixel per pixel sopra un file di sfondo."
         },
         "background_color": {
           "name": "Colore di sfondo",
-          "description": "Il colore dello sfondo. Nero per impostazione predefinita. Il testo fatto scorrere dal dispositivo appare nel colore di sfondo invertito."
+          "description": "Il colore dello sfondo. Nero per impostazione predefinita."
         },
         "file": {
           "name": "File di sfondo",

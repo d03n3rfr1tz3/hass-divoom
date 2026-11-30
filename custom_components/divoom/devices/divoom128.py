@@ -254,7 +254,7 @@ class Divoom128(Divoom):
         taller than the screen scrolls up from the bottom instead."""
         if file is not None:
             self.logger.warning("{0}: the text has no background file, ignoring it".format(self.type))
-        if color1 is None or len(color1) < 3: color1 = [0xff, 0xff, 0xff]
+        if color1 is None or len(color1) < 3: color1 = self.invert_color(color2)
         if color2 is None or len(color2) < 3: color2 = [0x00, 0x00, 0x00]
         S = self.screensize
         fontSize = int(size) if size else 24
