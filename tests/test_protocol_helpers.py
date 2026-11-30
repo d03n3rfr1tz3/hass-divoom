@@ -126,7 +126,7 @@ def test_show_text_sends_frames_like_show_image(device_cls, tmp_path):
         image_messages = list(recorder.sent_messages)
         recorder.sent_messages.clear()
         device.process_text = lambda *args, **kwargs: frames
-        device.show_text("HA", None)
+        device.show_text("HA", None, size=16)
     finally:
         device.disconnect()
         server_sock.close()

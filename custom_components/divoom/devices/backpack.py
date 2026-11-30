@@ -4,6 +4,8 @@ from .divoom import Divoom
 
 class Backpack(Divoom):
     """Class Backpack encapsulates the Backpack Bluetooth communication."""
+    marquee = True
+
     def __init__(self, adapter=None, host=None, mac=None, port=1, escapePayload=False, logger=None):
         self.type = "Backpack"
         self.screensize = 16

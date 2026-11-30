@@ -39,6 +39,7 @@ from .notify import (
     PARAM_RAW,
     PARAM_SIZE,
     PARAM_SLEEPMODE,
+    PARAM_SPEED,
     PARAM_STREAMMODE,
     PARAM_TEMP,
     PARAM_TEXT,
@@ -95,6 +96,9 @@ CLOCK_PAGE_SIZE = 30
 # device types that take one volume per white noise sound in sleep mode
 WHITENOISE_TYPES = {"minitoo", "tiivoo2"}
 
+# device types that scroll the text on their own, over a streamed background
+MARQUEE_TYPES = {"pixoo", "pixoomax", "backpack", "ditoo", "ditoomic", "timoo", "tivoo", "timebox"}
+
 # device types that take a text effect and background for lyrics
 LYRIC_CONFIG_TYPES = {"minitoo", "tiivoo2"}
 LYRIC_EFFECT = vol.All(vol.Coerce(int), vol.Range(min=0, max=5))
@@ -150,13 +154,14 @@ SERVICE_SCHEMAS = {
     }),
     "text": vol.Schema({
         **TARGET_SCHEMA,
-        vol.Required(PARAM_TEXT): cv.string,
+        vol.Required(PARAM_TEXT): vol.All(cv.string, vol.Length(max=255)),
         vol.Optional(PARAM_FONT): cv.string,
-        # the font size goes to PIL, not into a byte, so there is nothing to cap
         vol.Optional(PARAM_SIZE): vol.All(vol.Coerce(int), vol.Range(min=1)),
         vol.Optional(PARAM_TIME): WORD,
+        vol.Optional(PARAM_SPEED): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
         vol.Optional(PARAM_FOREGROUND_COLOR): RGB,
         vol.Optional(PARAM_BACKGROUND_COLOR): RGB,
+        vol.Optional(PARAM_FILE): cv.string,
     }),
     "design": vol.Schema({
         **TARGET_SCHEMA,
@@ -292,8 +297,15 @@ SERVICE_SCHEMAS = {
     }),
 }
 
+def _marquee_or_classic(value):
+    """The background file only goes with the text scrolled by the device."""
+    if PARAM_FILE in value and value.keys() & {PARAM_FONT, PARAM_SIZE}:
+        raise vol.Invalid("file does not go with font or size")
+    return value
+
 SERVICE_RULES = {
     "clock": cv.has_at_least_one_key(PARAM_CLOCK, PARAM_CLOCK_ID),
+    "text": _marquee_or_classic,
 }
 
 def device_slug(entry) -> str:
@@ -464,7 +476,7 @@ async def async_refresh_service_descriptions(hass: HomeAssistant) -> None:
     """Adapt the static services.yaml to the configured devices.
 
     The device field becomes a picker of the configured devices, the clock,
-    white noise and lyrics sections follow their device types, and clock_id
+    white noise, lyrics and marquee sections follow their device types, and clock_id
     offers the Divoom catalog once it has loaded.
     """
     domainConfig = hass.data.setdefault(DOMAIN, {})
@@ -488,4 +500,5 @@ async def async_refresh_service_descriptions(hass: HomeAssistant) -> None:
             if mode == "clock": fields = _clock_fields(fields, types, clocks)
             if mode == "sleep": fields = _drop_section(fields, "whitenoise", types, WHITENOISE_TYPES)
             if mode == "lyrics": fields = _drop_section(fields, "style", types, LYRIC_CONFIG_TYPES)
+            if mode == "text": fields = _drop_section(fields, "marquee", types, MARQUEE_TYPES)
         async_set_service_schema(hass, DOMAIN, mode, {**description, "fields": fields})

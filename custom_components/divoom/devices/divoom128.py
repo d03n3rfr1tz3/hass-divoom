@@ -249,10 +249,12 @@ class Divoom128(Divoom):
             if slot != None: slots[index] = int(slot)
         return self.send_json({"Command": "WhiteNoise/Set", "EndStatus": 0, "OnOff": 1 if value == True or value == 1 else 0, "Time": int(sleeptime), "Volume": slots})
 
-    def show_text(self, text, font, size=None, time=None, color1=None, color2=None):
+    def show_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None, file=None):
         """Render wrapped, centered text into a 128x128 frame and show it. Text
         taller than the screen scrolls up from the bottom instead."""
-        if color1 is None or len(color1) < 3: color1 = [0xff, 0xff, 0xff]
+        if file is not None:
+            self.logger.warning("{0}: the text has no background file, ignoring it".format(self.type))
+        if color1 is None or len(color1) < 3: color1 = self.invert_color(color2)
         if color2 is None or len(color2) < 3: color2 = [0x00, 0x00, 0x00]
         S = self.screensize
         fontSize = int(size) if size else 24
@@ -294,4 +296,5 @@ class Divoom128(Divoom):
         if total_h <= S: return self.send_media([img], speed=1000)
         step = max(S // 16, -(-(total_h + S) // (self.maxframes - 1)))
         frames = [img.crop((0, top, S, top + S)) for top in range(0, total_h + S + 1, step)]
-        return self.send_media(frames, speed=100 if time is None else max(1, int(time)))
+        if time is None: time = 100 if speed is None else 1000 // speed
+        return self.send_media(frames, speed=max(1, int(time)))

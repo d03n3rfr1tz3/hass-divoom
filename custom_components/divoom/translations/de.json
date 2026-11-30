@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Text",
-      "description": "Zeigt Text als Lauftext-Animation auf einem Divoom-Gerät an. Ein längerer Text oder eine breite Schriftart passt möglicherweise nicht in die Beschränkung von ca. 60 Frames.",
+      "description": "Zeigt einen Lauftext auf einem Divoom-Gerät an. Alle Geräte außer Aurabox, Timebox Mini, MiniToo, Tiivoo 2 und FlowToo lassen den Text selbst laufen, bis zu 255 Zeichen, vor einer Hintergrundfarbe oder einer Hintergrunddatei. Die Felder des klassischen Texts rendern ihn stattdessen als Animation, wobei ein längerer Text oder eine breite Schriftart möglicherweise nicht in die Beschränkung von ca. 60 Frames passt.",
       "fields": {
         "device": {
           "name": "Gerät",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Text",
-          "description": "Der Text, der animiert wird."
+          "description": "Der Text, der laufen soll, bis zu 255 Zeichen."
         },
         "font": {
           "name": "Schriftart",
@@ -312,15 +312,33 @@
         },
         "time": {
           "name": "Bildwechselzeit",
-          "description": "Die Zeit in Millisekunden zwischen den einzelnen Frames. Standardmäßig 100 ms pro Frame."
+          "description": "Die Zeit in Millisekunden zwischen den einzelnen Frames des klassischen Texts oder der Hintergrunddatei. Beim klassischen Text hat sie Vorrang vor der Geschwindigkeit. Die Hintergrunddatei nimmt standardmäßig das Timing des GIFs, mit mindestens 60 ms pro Frame."
+        },
+        "speed": {
+          "name": "Geschwindigkeit",
+          "description": "Die Laufgeschwindigkeit zwischen 1 und 30. Standardmäßig 15 beim Text, den das Gerät selbst laufen lässt, und 20 beim klassischen Text."
         },
         "foreground_color": {
           "name": "Textfarbe",
-          "description": "Die Farbe des Texts. Standardmäßig Weiß."
+          "description": "Die Farbe des Texts. Standardmäßig die invertierte Hintergrundfarbe, über einer Hintergrunddatei Pixel für Pixel."
         },
         "background_color": {
           "name": "Hintergrundfarbe",
           "description": "Die Farbe des Hintergrunds. Standardmäßig Schwarz."
+        },
+        "file": {
+          "name": "Hintergrunddatei",
+          "description": "Ein statisches oder animiertes Bild hinter dem Text, relativ zum konfigurierten Medienverzeichnis, anstelle der Hintergrundfarbe. Eine Animation läuft weiter, bis das Gerät eine andere Aktion als die Helligkeit erhält."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Klassischer Text",
+          "description": "Rendert den Text als Animation, auf allen Geräten. Jedes dieser Felder wählt den klassischen Text."
+        },
+        "marquee": {
+          "name": "Gerätetext",
+          "description": "Nur für die Geräte, die den Text selbst laufen lassen, und nicht zusammen mit dem klassischen Text."
         }
       }
     },

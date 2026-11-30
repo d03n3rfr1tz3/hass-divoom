@@ -292,7 +292,7 @@
     },
     "text": {
       "name": "Text",
-      "description": "Zobrazí text jako posouvající se animaci na zařízení Divoom. Delší text nebo široké písmo se nemusí vejít do limitu přibližně 60 snímků.",
+      "description": "Zobrazí posouvající se text na zařízení Divoom. Všechna zařízení kromě Aurabox, Timebox Mini, MiniToo, Tiivoo 2 a FlowToo posouvají text sama, až 255 znaků, nad barvou pozadí nebo souborem pozadí. Pole klasického textu jej místo toho vykreslí jako animaci, do jejíhož limitu přibližně 60 snímků se delší text nebo široké písmo nemusí vejít.",
       "fields": {
         "device": {
           "name": "Zařízení",
@@ -300,7 +300,7 @@
         },
         "text": {
           "name": "Text",
-          "description": "Text, který se má animovat."
+          "description": "Text, který se má posouvat, až 255 znaků."
         },
         "font": {
           "name": "Písmo",
@@ -312,15 +312,33 @@
         },
         "time": {
           "name": "Čas snímku",
-          "description": "Čas v milisekundách mezi jednotlivými snímky. Ve výchozím nastavení 100 ms na snímek."
+          "description": "Čas v milisekundách mezi jednotlivými snímky klasického textu nebo souboru pozadí. U klasického textu má přednost před rychlostí. Soubor pozadí ve výchozím nastavení používá časování GIFu, nejméně 60 ms na snímek."
+        },
+        "speed": {
+          "name": "Rychlost",
+          "description": "Rychlost posouvání mezi 1 a 30. Ve výchozím nastavení 15 u textu, který posouvá zařízení, a 20 u klasického textu."
         },
         "foreground_color": {
           "name": "Barva textu",
-          "description": "Barva textu. Ve výchozím nastavení bílá."
+          "description": "Barva textu. Ve výchozím nastavení invertovaná barva pozadí, nad souborem pozadí pixel po pixelu."
         },
         "background_color": {
           "name": "Barva pozadí",
           "description": "Barva pozadí. Ve výchozím nastavení černá."
+        },
+        "file": {
+          "name": "Soubor pozadí",
+          "description": "Statický nebo animovaný obrázek za textem, relativně k nastavenému adresáři médií, místo barvy pozadí. Animace běží dál, dokud zařízení nedostane jinou akci než jas."
+        }
+      },
+      "sections": {
+        "classic": {
+          "name": "Klasický text",
+          "description": "Vykreslí text jako animaci, na všech zařízeních. Každé z těchto polí vybere klasický text."
+        },
+        "marquee": {
+          "name": "Text zařízení",
+          "description": "Jen pro zařízení, která posouvají text sama, a ne společně s klasickým textem."
         }
       }
     },

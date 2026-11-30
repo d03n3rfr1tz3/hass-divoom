@@ -1,8 +1,9 @@
 """Provides class Divoom that encapsulates the Divoom Bluetooth communication."""
 
-import datetime, errno, itertools, logging, math, os, re, select, socket, time
+import datetime, errno, itertools, logging, math, os, re, select, socket, threading, time
 from PIL import Image, ImageDraw, ImageFont
 
+MARQUEE_FONT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fonts", "divoom.ttf")
 TEMPERATURE_PATTERN = re.compile(r"^\s*(-?\d+(?:[.,]\d+)?)?\s*°?\s*([CF])?\s*$", re.IGNORECASE)
 
 def _sdp_rfcomm_channel(data):
@@ -75,8 +76,12 @@ class Divoom:
         "set memorial": 0x54,
         "set temp": 0x5f,
         "set radio frequency": 0x61,
+        "set marquee frame": 0x6c,
+        "set marquee": 0x6e,
         "set tool": 0x72,
         "set brightness": 0x74,
+        "set marquee font": 0x7c,
+        "set marquee text": 0x86,
         "set game keypress": 0x88,
         "set gif": 0x8b,
         "set game": 0xa0,
@@ -92,6 +97,8 @@ class Divoom:
     }
 
     escapePayload = False
+    marquee = False
+    background = None
     senddelay = 0
     lastsend = 0
     maxframes = 60
@@ -106,6 +113,7 @@ class Divoom:
         self.socket = None
         self.socket_errno = 0
         self.message_buf = []
+        self.lock = threading.RLock()
 
         self.adapter = adapter if adapter else None
         self.host = host if host else None
@@ -244,6 +252,7 @@ class Divoom:
 
     def disconnect(self):
         """Closes the connection to the Divoom device."""
+        self.stop_background()
         if (self.socket == None): return
 
         try:
@@ -494,70 +503,73 @@ class Divoom:
         return [i * count // keep for i in range(keep)]
 
     def process_image(self, image, time=None):
-        decoded = []
         with Image.open(image) as img:
-            
-            picture_frames = []
             needsFlags = False
-            needsResize = False
             frameSize = (self.screensize, self.screensize)
             if self.screensize == 32:
                 if img.size[0] <= 16 and img.size[1] <= 16: # Pixoo-Max can handle 16x16 itself
                     frameSize = (16, 16)
                 else: needsFlags = True
-            if img.size[0] != frameSize[0] or img.size[1] != frameSize[1]:
-                needsResize = True
-            
-            try:
-                while True:
-                    new_frame = Image.new('RGBA', img.size)
-                    new_frame.paste(img, (0, 0), img.convert('RGBA'))
+            decoded = self.decode_image(img, frameSize, time, needsFlags)
 
-                    if needsResize:
-                        new_frame = new_frame.resize(frameSize, Image.Resampling.NEAREST)
-                    
-                    duration = img.info['duration'] if 'duration' in img.info else None
-                    picture_frames.append([new_frame, duration])
-                    img.seek(img.tell() + 1)
-            except EOFError:
-                pass
-            
-            for pair in picture_frames:
-                picture_frame = pair[0]
-                picture_time = pair[1]
-                
-                colors = []
-                palette_index = {}
-                pixels = [None] * frameSize[0] * frameSize[1]
-                pix = picture_frame.load()
-
-                for pos in itertools.product(range(frameSize[1]), range(frameSize[0])):
-                    y, x = pos
-                    r, g, b, a = pix[x, y]
-                    color = [r, g, b] if a > 32 else [0, 0, 0]
-                    color_t = (r, g, b) if a > 32 else (0, 0, 0)
-                    color_index = palette_index.get(color_t)
-                    if color_index is None:
-                        color_index = len(colors)
-                        palette_index[color_t] = color_index
-                        colors.append(color)
-                    pixels[x + frameSize[0] * y] = color_index
-
-                if picture_time is None: picture_time = 0
-
-                colorCount = len(colors)
-                if not needsFlags and colorCount >= 256: colorCount = 0
-                
-                decoded.append((pixels, colors, colorCount, picture_time if time is None else time))
-        
         return self.encode_frames(decoded, needsFlags)
+
+    def decode_image(self, img, frameSize, time=None, needsFlags=False):
+        """Decode each frame of img into (pixels, colors, colorCount, time), resized to frameSize"""
+        decoded = []
+        picture_frames = []
+        needsResize = img.size[0] != frameSize[0] or img.size[1] != frameSize[1]
+
+        try:
+            while True:
+                new_frame = Image.new('RGBA', img.size)
+                new_frame.paste(img, (0, 0), img.convert('RGBA'))
+
+                if needsResize:
+                    new_frame = new_frame.resize(frameSize, Image.Resampling.NEAREST)
+
+                duration = img.info['duration'] if 'duration' in img.info else None
+                picture_frames.append([new_frame, duration])
+                img.seek(img.tell() + 1)
+        except EOFError:
+            pass
+
+        for pair in picture_frames:
+            picture_frame = pair[0]
+            picture_time = pair[1]
+
+            colors = []
+            palette_index = {}
+            pixels = [None] * frameSize[0] * frameSize[1]
+            pix = picture_frame.load()
+
+            for pos in itertools.product(range(frameSize[1]), range(frameSize[0])):
+                y, x = pos
+                r, g, b, a = pix[x, y]
+                color = [r, g, b] if a > 32 else [0, 0, 0]
+                color_t = (r, g, b) if a > 32 else (0, 0, 0)
+                color_index = palette_index.get(color_t)
+                if color_index is None:
+                    color_index = len(colors)
+                    palette_index[color_t] = color_index
+                    colors.append(color)
+                pixels[x + frameSize[0] * y] = color_index
+
+            if picture_time is None: picture_time = 0
+
+            colorCount = len(colors)
+            if not needsFlags and colorCount >= 256: colorCount = 0
+
+            decoded.append((pixels, colors, colorCount, picture_time if time is None else time))
+
+        return decoded
     
-    def process_text(self, text, font, size=None, time=None, color1=None, color2=None):
-        if color1 is None or len(color1) < 3: color1 = [0xff, 0xff, 0xff]
+    def process_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None):
+        if color1 is None or len(color1) < 3: color1 = self.invert_color(color2)
         if color2 is None or len(color2) < 3: color2 = [0x01, 0x01, 0x01]
 
         decoded = []
-        picture_time = 50
+        picture_time = 50 if speed is None else int(1000 / speed)
         text_margin = 0 if size is None else int((self.screensize - size) / 2)
         text_speed_fast = int(math.ceil(self.screensize / 4))
         text_speed_medium = int(math.ceil(self.screensize / 8))
@@ -984,10 +996,132 @@ class Divoom:
     def show_temperature(self, value=None, color=None):
         self.unsupported("the temperature mode")
 
-    def show_text(self, text, font, size=None, time=None, color1=None, color2=None):
-        """Show scrolling text on the Divoom device"""
-        frames, framesCount = self.process_text(text, font, size=size, time=time, color1=color1, color2=color2)
+    def show_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None, file=None):
+        """Show scrolling text on the Divoom device. Without font and size,
+        devices with marquee show it as their marquee."""
+        if len(text) > 255:
+            self.logger.warning("{0}: text has {1} characters, keeping 255".format(self.type, len(text)))
+            text = text[:255]
+        if speed is not None: speed = min(30, max(1, int(speed))) # notify skips the schema
+        if self.marquee and font is None and size is None:
+            return self.show_marquee(text, color1=color1, color2=color2, speed=speed, file=file, time=time)
+        if file is not None:
+            self.logger.warning("{0}: the classic text has no background file, ignoring it".format(self.type))
+        frames, framesCount = self.process_text(text, font, size=size, time=time, color1=color1, color2=color2, speed=speed)
         return self.send_frames(frames, framesCount)
+
+    def show_marquee(self, text, color1=None, color2=None, speed=None, file=None, time=None):
+        """Show text as the marquee of the LED editor. The device draws and scrolls
+        the text itself in color1, or inverted without it, over a background of color2
+        or the frames of file, which keep streaming until stop_background."""
+        self.stop_background()
+
+        if color1 is not None and len(color1) < 3: color1 = None
+        if color2 is None or len(color2) < 3: color2 = [0x00, 0x00, 0x00]
+        if speed is None: speed = 15
+
+        text = "".join(char if ord(char) <= 0xffff else " " for char in text) # one UTF-16 unit per char
+        units = list(text.encode("utf-16-le"))
+        fnt = ImageFont.truetype(MARQUEE_FONT, 16)
+        count = len(text)
+
+        decoded = [([0] * 256, [color2], 1, 0)]
+        if file is not None:
+            with Image.open(file) as img:
+                decoded = self.decode_image(img, (16, 16), time)
+        pixels, palette = self.marquee_palette([(framePixels, colors) for framePixels, colors, _, _ in decoded], color1)
+        first = self.make_frame(self.process_frame(pixels[0], palette, 0, 2, 0x43, False))[0] # 0 colors means 256, framesCount 2 keeps the time
+        frames = [(self.make_frame([0x43, 0x00, 0x01, 0x00] + framePixels)[0], max(60, frameTime) / 1000)
+            for framePixels, (_, _, _, frameTime) in zip(pixels, decoded)] # flag 1 keeps the colors, only it shows the text
+
+        self.send_command("set marquee", [0x01], skipRead=True)
+        self.send_command("set marquee text", [0x00, speed], skipRead=True)
+
+        result = self.send_background_frame(0, first)
+        for offset in range(0, count + 1, 5): # a count divisible by 5 ends with an empty packet
+            chars = range(offset, min(offset + 5, count))
+            args = [count, offset, len(chars)]
+            for index in chars:
+                args += units[index * 2:index * 2 + 2] + self.process_glyph(text[index], fnt)
+            self.send_command("set marquee font", args, skipRead=True)
+        self.send_command("set marquee text", [0x01, count] + units, skipRead=True)
+
+        if len(frames) == 1:
+            self.send_background_frame(1, frames[0][0]) # the device shows the text from frame 1 on
+        else:
+            self.background = threading.Event()
+            threading.Thread(target=self.stream_background, args=(self.background, frames), name="divoom background {0}".format(self.mac), daemon=True).start()
+        return result
+
+    def send_background_frame(self, index, frame):
+        """Send one background frame of the marquee, the index counting up"""
+        args = list(index.to_bytes(2, byteorder='little')) + list(len(frame).to_bytes(2, byteorder='little')) + frame
+        result = self.send_command("set marquee frame", args, skipRead=True)
+        if not result:
+            raise OSError(errno.ENOTCONN, "{0}: frame not sent".format(self.type))
+        return result
+
+    def stream_background(self, stop, frames):
+        """Send the frames in turn, each after the time of the one before, until stop is set.
+        The first frame is already shown."""
+        index = 0
+        while not stop.wait(frames[index % len(frames)][1]):
+            index += 1
+            with self.lock:
+                if stop.is_set(): return
+                try:
+                    self.send_background_frame(index & 0xffff, frames[index % len(frames)][0])
+                except OSError as error:
+                    self.logger.warning("{0}: background stopped: {1}".format(self.type, error))
+                    return
+
+    def stop_background(self):
+        """Stop streaming the background of the marquee"""
+        if self.background is not None:
+            self.background.set()
+            self.background = None
+
+    def marquee_palette(self, frames, text=None):
+        """Pixels of each (pixels, colors) frame over 256 colors that all frames share. The device
+        draws the text over index i in the color at i + 127, which is text or the inverted color at i.
+        So the background keeps 127 colors, quantized over all frames if there are more."""
+        rgb = [tuple(frameColors[pixel][:3]) for framePixels, frameColors in frames for pixel in framePixels]
+        colors = list(dict.fromkeys(rgb))
+        if len(colors) > 127:
+            with Image.new("RGB", (len(rgb), 1)) as img:
+                img.putdata(rgb)
+                with img.quantize(127, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) as quantized:
+                    indices = list(quantized.tobytes())
+                    palette = quantized.getpalette()[:3 * 127]
+            colors = [tuple(palette[start:start + 3]) for start in range(0, len(palette), 3)]
+        else:
+            position = {color: index for index, color in enumerate(colors)}
+            indices = [position[color] for color in rgb]
+        rest = iter(indices)
+        pixels = [[next(rest) for _ in framePixels] for framePixels, _ in frames]
+
+        background = [list(color) for color in colors[:127]] + [[0x00, 0x00, 0x00]] * (127 - min(127, len(colors)))
+        over = [list(text[:3]) if text is not None else self.invert_color(color) for color in background]
+        return pixels, background + over + over[-1:] * 2
+
+    def invert_color(self, color):
+        """The inverse of color, white for none"""
+        if color is None or len(color) < 3: return [0xff, 0xff, 0xff]
+        return [0xff - value for value in color[:3]]
+
+    def process_glyph(self, char, font):
+        """Render char into a 16x16 cell, packed as 16 columns of LE16 with bit 0 at the top"""
+        with Image.new("1", (16, 16)) as img:
+            drw = ImageDraw.Draw(img)
+            drw.fontmode = "1"
+            drw.text((0, -1), char, font=font, fill=1)
+
+            result = []
+            pix = img.load()
+            for x in range(16):
+                column = sum(1 << y for y in range(16) if pix[x, y])
+                result += column.to_bytes(2, byteorder='little')
+        return result
 
     def show_timer(self, value=None):
         """Show timer tool on the Divoom device"""

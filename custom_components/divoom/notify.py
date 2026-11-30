@@ -57,6 +57,7 @@ PARAM_VOLUME7 = 'volume7'
 PARAM_VOLUME8 = 'volume8'
 PARAM_BACKGROUND = 'background'
 PARAM_SIZE = 'size'
+PARAM_SPEED = 'speed'
 
 PARAM_SLEEPMODE = 'sleepmode'
 PARAM_TIME = 'time'
@@ -272,6 +273,8 @@ class DivoomNotificationService(BaseNotificationService):
             from .devices.tivoo import Tivoo
             self._device = Tivoo(adapter=adapter, host=host, mac=mac, port=port, escapePayload=escape_payload, logger=_LOGGER)
         
+        if self._device is not None:
+            self._device.lock = self._lock
         if self._device is not None and send_delay is not None:
             self._device.senddelay = send_delay / 1000
 
@@ -345,6 +348,7 @@ class DivoomNotificationService(BaseNotificationService):
 
     def _call_mode(self, mode, data):
         with self._lock:
+            if mode != "brightness": self._device.stop_background()
             if mode != "connect" and mode != "disconnect":
                 skipPing = True if mode == "gamecontrol" or mode == "raw" else False
                 if not self._device.reconnect(skipPing=skipPing): return False
@@ -508,10 +512,18 @@ class DivoomNotificationService(BaseNotificationService):
                     if font_path is None:
                         _LOGGER.error("font '{0}' is outside of the configured font directory".format(font_file))
                         return False
+                image_file = data.get(PARAM_FILE)
+                image_path = None
+                if image_file is not None:
+                    image_path = self._resolve_path(self._media_directory, image_file)
+                    if image_path is None:
+                        _LOGGER.error("file '{0}' is outside of the configured media directory".format(image_file))
+                        return False
                 size = data.get(PARAM_SIZE)
                 time = data.get(PARAM_TIME)
+                speed = data.get(PARAM_SPEED)
                 color1, color2 = self._resolve_colors(data)
-                self._device.show_text(text, font_path, size=size, time=time, color1=color1, color2=color2)
+                self._device.show_text(text, font_path, size=size, time=time, color1=color1, color2=color2, speed=speed, file=image_path)
 
             elif mode == "timer":
                 value = data.get(PARAM_VALUE)
