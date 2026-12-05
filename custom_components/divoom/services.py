@@ -285,6 +285,12 @@ SERVICE_SCHEMAS = {
         vol.Required(PARAM_VALUE): vol.In(TEMPERATURE_UNITS),
         vol.Optional(PARAM_COLOR): RGB,
     }),
+    "store": vol.Schema({
+        **TARGET_SCHEMA,
+        vol.Required(PARAM_FILE): vol.All(cv.ensure_list, [cv.string], vol.Length(min=1)),
+        vol.Required(PARAM_NUMBER): vol.All(vol.Coerce(int), vol.Range(min=0, max=2)),
+        vol.Optional(PARAM_TIME): WORD,
+    }),
     "raw": vol.Schema({
         **TARGET_SCHEMA,
         vol.Required(PARAM_RAW): vol.All(cv.ensure_list, vol.Length(min=1)),

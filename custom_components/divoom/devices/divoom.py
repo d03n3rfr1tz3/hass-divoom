@@ -86,6 +86,7 @@ class Divoom:
         "set gif": 0x8b,
         "set game": 0xa0,
         "set design": 0xbd,
+        "set user gif": 0x8c,
     }
 
     SOURCES = {
@@ -864,6 +865,10 @@ class Divoom:
         """Show image or animation on the Divoom device"""
         frames, framesCount = self.process_image(file, time=time)
         return self.send_frames(frames, framesCount)
+
+    def store_slot(self, files, number=None, time=None):
+        """Store images as one animation in a slot of the device"""
+        self.unsupported("storing animations in a slot")
 
     def send_keyboard(self, value=None):
         self.unimplemented()

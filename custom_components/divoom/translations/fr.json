@@ -798,6 +798,28 @@
         }
       }
     },
+    "store": {
+      "name": "Store in slot",
+      "description": "Stores images, one after another, as one animation in a slot of the device (Pixoo Max: slots 0 to 2, kept across power cuts). Show it with the design action and the same number.",
+      "fields": {
+        "device": {
+          "name": "Device",
+          "description": "The Divoom device to send this to."
+        },
+        "file": {
+          "name": "Files",
+          "description": "The image files, relative to the media directory, in the order they play."
+        },
+        "number": {
+          "name": "Slot",
+          "description": "The slot to store in, starting from 0."
+        },
+        "time": {
+          "name": "Frame time",
+          "description": "The time in milliseconds between each frame. Defaults to the timing of the GIF."
+        }
+      }
+    },
     "raw": {
       "name": "Commande brute",
       "description": "Envoie des données brutes à l'appareil Divoom. Cela peut être utile si quelque chose ne fonctionne pas ou n'est pas pris en charge par les autres modes.",
