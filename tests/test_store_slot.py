@@ -10,6 +10,7 @@ from custom_components.divoom.devices.minitoo import MiniToo
 from custom_components.divoom.devices.pixoo import Pixoo
 from custom_components.divoom.devices.timebox import Timebox
 from custom_components.divoom.devices.tivoo import Tivoo
+from custom_components.divoom.devices.tiivoo2 import Tiivoo2
 from custom_components.divoom.devices.pixoomax import PixooMax
 from tests.support import solid_gif
 
@@ -81,7 +82,74 @@ def test_16x16_devices_store_without_flag_frames(monkeypatch, tmp_path, cls):
     assert [byte for _, args, _ in calls[1:-1] for byte in args[7:]] == blob
 
 
-@pytest.mark.parametrize("cls", [Tivoo, MiniToo])
+@pytest.mark.parametrize("cls", [Tivoo, Tiivoo2])
 def test_devices_without_slots_refuse(tmp_path, cls):
     with pytest.raises(DivoomUnsupportedError):
         cls(mac="11:22:33:44:55:66").store_slot([solid_gif(str(tmp_path / "a.gif"), 2)], number=0)
+
+
+def _custom_device(monkeypatch, answered=True):
+    """MiniToo that records JSON requests and 0xbe packets; every awaited mark arrives unless answered is False."""
+    device = MiniToo(mac="11:22:33:44:55:66")
+    sent = []
+    monkeypatch.setattr(device, "send_json", lambda payload: sent.append(("json", payload)) or 1)
+    monkeypatch.setattr(device, "send_command",
+        lambda command, args=None, skipRead=None, timeout=0.2: sent.append(("cmd", command, list(args or []))) or 1)
+    monkeypatch.setattr(device, "_await_mark", lambda mark, timeout: answered)
+    return device, sent
+
+
+def _payload(device, path):
+    frames, speed = device._load(path)
+    return device._encode_media(frames, speed)
+
+
+def test_minitoo_stores_each_image_as_a_custom_page_item(monkeypatch, tmp_path):
+    device, sent = _custom_device(monkeypatch)
+    first = solid_gif(str(tmp_path / "first.gif"), 3, size=64)
+    second = solid_gif(str(tmp_path / "second.gif"), 2, size=64)
+
+    assert device.store_slot([first, second], number=1) == 2
+
+    requests = [item[1] for item in sent if item[0] == "json"]
+    adds = [r for r in requests if r["Command"] == "Channel/SetCustom"]
+    assert [r["CustomId"] for r in adds] == [901101, 901102]
+    assert all(r["ClockId"] == 986 and r["CustomPageIndex"] == 1 for r in requests)
+    for path, add in zip([first, second], adds):
+        payload = _payload(device, path)
+        fileid = add["FileId"]
+        assert fileid.startswith("group1/M00/HA/02/ha") and len(fileid) == 51
+        at = sent.index(("json", add))
+        start = sent[at + 1]
+        size = list(len(payload).to_bytes(4, "little"))
+        assert start == ("cmd", 0xBE, [0x00] + size + [len(fileid)] + list(fileid.encode()))
+        chunks = sent[at + 2:at + 2 + -(-len(payload) // 256)]
+        body = []
+        for index, (_, command, args) in enumerate(chunks):
+            assert command == 0xBE and args[:7] == [0x01] + size + list(index.to_bytes(2, "little"))
+            body += args[7:]
+        assert bytes(body) == payload
+    deletes = [r["CustomId"] for r in requests if r["Command"] == "Channel/DeleteCustom"]
+    assert deletes == list(range(901103, 901100 + MiniToo.CUSTOM_MAX_ITEMS + 1))
+
+
+def test_minitoo_file_id_follows_the_content(monkeypatch, tmp_path):
+    device, sent = _custom_device(monkeypatch)
+    red = solid_gif(str(tmp_path / "red.gif"), 2, size=64)
+    device.store_slot([red, red], number=0)
+    adds = [item[1] for item in sent if item[0] == "json" and item[1]["Command"] == "Channel/SetCustom"]
+    assert adds[0]["FileId"] == adds[1]["FileId"] and adds[0]["CustomId"] != adds[1]["CustomId"]
+
+
+def test_minitoo_skips_an_image_the_device_does_not_ask_for(monkeypatch, tmp_path):
+    device, sent = _custom_device(monkeypatch, answered=False)
+    assert device.store_slot([solid_gif(str(tmp_path / "a.gif"), 2, size=64)], number=0) == 0
+    assert not [item for item in sent if item[0] == "cmd"]
+
+
+@pytest.mark.parametrize("number", [-1, 2])
+def test_minitoo_page_outside_the_two_is_refused(monkeypatch, tmp_path, number):
+    device, sent = _custom_device(monkeypatch)
+    with pytest.raises(ValueError):
+        device.store_slot([solid_gif(str(tmp_path / "a.gif"), 2, size=64)], number=number)
+    assert sent == []

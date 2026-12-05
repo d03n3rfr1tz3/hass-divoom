@@ -7,7 +7,7 @@ them. All other commands share the base protocol.
 Protocol reverse-engineered by https://github.com/alvinunreal/divoom-minitoo-osx
 """
 
-import datetime, json, time
+import datetime, errno, hashlib, json, time
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from .divoom import Divoom
@@ -23,6 +23,14 @@ class Divoom128(Divoom):
     MEDIA_WINDOW_LOG = 17
     REQUEST_MARK = b"\x04\x8b\x55"
 
+    customclocks = [] # clock ids of the Divoom app's custom pages, for devices that have them
+    CUSTOM_FILE = 0xbe # command carrying a custom page item's file
+    CUSTOM_ID_BASE = 900100 # item ids this integration uses, page number * 1000 + position on top
+    CUSTOM_MAX_ITEMS = 64
+    FILE_REQUEST_MARK = b"\x04\xbd\x55\x30" # device asks for the item's file
+    FILE_START_MARK = b"\x04\xbe\x55" # device takes the file transfer
+    FILE_DONE_MARK = b"\x04\xbd\x55\x13" # device has the whole file
+
     def __init__(self, adapter=None, host=None, mac=None, port=1, escapePayload=False, logger=None):
         self.screensize = 128
         self.chunksize = 256
@@ -32,6 +40,18 @@ class Divoom128(Divoom):
         Divoom.__init__(self, adapter, host, mac, port, escapePayload, logger)
 
     # --- internals -------------------------------------------------------
+
+    def _await_mark(self, mark, timeout):
+        """Wait for mark in the device's answers and drop the buffer up to it."""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            buf = bytes(self.message_buf)
+            at = buf.find(mark)
+            if at >= 0:
+                self.message_buf = list(buf[at + len(mark):])
+                return True
+            self.receive(timeout=0.1)
+        return False
 
     def _await_request(self, timeout=2.0):
         """Wait for the device to ask for the animation after the start packet.
@@ -89,6 +109,21 @@ class Divoom128(Divoom):
         header = bytes([0x25, len(picked)]) + speed.to_bytes(2, "big") \
             + bytes([blocks, blocks]) + len(zbytes).to_bytes(4, "big")
         return header + zbytes
+
+    def _load(self, file, time=None):
+        """Frames and speed of a still image or animated GIF, fitted to the screen."""
+        with Image.open(file) as img:
+            n = getattr(img, "n_frames", 1)
+            if n > 1:
+                frames, durations = [], []
+                for i in range(n):
+                    img.seek(i)
+                    frames.append(self._fit(img))
+                    durations.append(img.info.get("duration", 100))
+                speed = max(1, int(sum(durations) / len(durations) if time is None else time))
+            else:
+                frames, speed = [self._fit(img)], 1000
+        return frames, speed
 
     def _fit(self, img):
         """EXIF-transpose, flatten onto black, center-crop square, resize to the
@@ -170,6 +205,52 @@ class Divoom128(Divoom):
         if (self.socket == None): return
         return self._send_packets(self._build_packets(self._encode_media(images, speed)))
 
+    def store_slot(self, files, number=None, time=None):
+        """Store the images on custom page number (0 = the app's Custom 1), one item
+        each, as the Divoom app adds them: Channel/SetCustom names the item and its
+        file, the device asks for the file, and the file goes out with command 0xbe
+        in 256-byte chunks. Items are numbered by position, so storing again replaces
+        them in place, and items past the new list are deleted. The page keeps them
+        across power cuts and plays them in turn; show it with clock and its clock_id."""
+        if not self.customclocks:
+            self.unsupported("storing animations on a custom page")
+        if number == None: number = 0
+        if isinstance(number, str): number = int(number)
+        if not 0 <= number < len(self.customclocks):
+            raise ValueError("{0}: custom page {1} is not between 0 and {2}".format(self.type, number, len(self.customclocks) - 1))
+        if len(files) > self.CUSTOM_MAX_ITEMS:
+            raise ValueError("{0}: a custom page takes at most {1} images".format(self.type, self.CUSTOM_MAX_ITEMS))
+
+        page = {"ClockId": self.customclocks[number], "CustomPageIndex": number, "Language": "en",
+                "LcdIndependence": 0, "LcdIndex": 0, "PageIndex": 0, "ParentClockId": 0, "ParentItemId": ""}
+        stored = 0
+        for index, file in enumerate(files):
+            frames, speed = self._load(file, time)
+            payload = self._encode_media(frames, speed)
+            fileid = "group1/M00/HA/{0:02d}/ha{1}".format(number + 1, hashlib.sha1(payload).hexdigest()[:32])
+            self.drop_message_buffer()
+            self.send_json(dict(page, AuthorId=0, Command="Channel/SetCustom", CustomId=self.CUSTOM_ID_BASE + number * 1000 + index + 1,
+                                FileId=fileid, GalleryId=0))
+            if not self._await_mark(self.FILE_REQUEST_MARK, 6):
+                self.logger.warning("{0}: no request for {1}, skipping it".format(self.type, file))
+                continue
+            size = list(len(payload).to_bytes(4, byteorder='little'))
+            name = list(fileid.encode("ascii"))
+            self.send_command(self.CUSTOM_FILE, [0x00] + size + [len(name)] + name, skipRead=True)
+            if not self._await_mark(self.FILE_START_MARK, 4):
+                self.logger.warning("{0}: the transfer of {1} was not taken, skipping it".format(self.type, file))
+                continue
+            for chunk, part in enumerate(self.chunks(list(payload), self.chunksize)):
+                if not self.send_command(self.CUSTOM_FILE, [0x01] + size + list(chunk.to_bytes(2, byteorder='little')) + part, skipRead=True):
+                    raise OSError(errno.ENOTCONN, "{0}: transfer of {1} truncated after {2} chunks".format(self.type, file, chunk))
+            if self._await_mark(self.FILE_DONE_MARK, 8): stored += 1
+            else: self.logger.warning("{0}: {1} was sent but not confirmed".format(self.type, file))
+        for index in range(len(files), self.CUSTOM_MAX_ITEMS):
+            self.send_json(dict(page, Command="Channel/DeleteCustom", CustomId=self.CUSTOM_ID_BASE + number * 1000 + index + 1))
+        self.drop_message_buffer()
+        self.logger.info("{0}: stored {1} of {2} images on custom page {3}".format(self.type, stored, len(files), number))
+        return stored
+
     # --- overrides -------------------------------------------------------
 
     def checksum(self, payload):
@@ -203,17 +284,7 @@ class Divoom128(Divoom):
 
     def show_image(self, file, time=None):
         """Show a still image or animated GIF on the Divoom device."""
-        with Image.open(file) as img:
-            n = getattr(img, "n_frames", 1)
-            if n > 1:
-                frames, durations = [], []
-                for i in range(n):
-                    img.seek(i)
-                    frames.append(self._fit(img))
-                    durations.append(img.info.get("duration", 100))
-                speed = max(1, int(sum(durations) / len(durations) if time is None else time))
-            else:
-                frames, speed = [self._fit(img)], 1000
+        frames, speed = self._load(file, time)
         return self.send_media(frames, speed=speed)
 
     def show_lyrics(self, effect=None, background=None):
