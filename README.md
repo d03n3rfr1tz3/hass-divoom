@@ -650,7 +650,7 @@ data:
 ```
 
 #### MODE store
-Stores images in a slot of the device, which keeps them across power cuts. The images are joined into one animation in the given order. Show the slot afterwards with [MODE design](#mode-design) and the same number. Only the Pixoo Max supports it, with three slots (`0`-`2`, the Custom 1-3 of the Divoom app). Storing takes about a second per image, showing the slot is only two short commands.
+Stores images in a slot of the device, which keeps them across power cuts. The images are joined into one animation in the given order. Show the slot afterwards with [MODE design](#mode-design) and the same number. The Pixoo Max, Pixoo, Ditoo and Timebox support it, with three slots each (`0`-`2`, the Custom 1-3 of the Divoom app). Storing takes about a second per image, showing the slot is only two short commands.
 
 | Parameter | Required | Description |
 | ---       | :---:    | --- |
