@@ -52,6 +52,7 @@ The older `notify.NOTIFIER_NAME` service still works, so existing automations ke
       - [MODE scoreboard](#mode-scoreboard)
       - [MODE signal](#mode-signal)
       - [MODE sleep](#mode-sleep)
+      - [MODE store](#mode-store)
       - [MODE temperature](#mode-temperature)
       - [MODE text](#mode-text)
       - [MODE timer](#mode-timer)
@@ -646,6 +647,25 @@ data:
   volume: 10
   color: [255, 255, 0]
   brightness: 50
+```
+
+#### MODE store
+Stores images in a slot of the device, which keeps them across power cuts. The images are joined into one animation in the given order. Show the slot afterwards with [MODE design](#mode-design) and the same number. The Pixoo Max, Pixoo, Ditoo and Timebox support it, with three slots each (`0`-`2`, the Custom 1-3 of the Divoom app). Storing takes about a second per image, showing the slot is only two short commands.
+
+| Parameter | Required | Description |
+| ---       | :---:    | --- |
+| `file`    | ✔        | The image files, relative to the media directory. Accepts a list or a single file. |
+| `number`  | ✔        | The slot to store in, starting from 0. |
+| `time`    |          | The time in milliseconds between each frame. Defaults to the timing of the GIF. |
+
+```yaml
+action: divoom.store
+data:
+  device: YOUR_DIVOOM_DEVICE
+  file:
+    - ha32.gif
+    - smiley32.gif
+  number: 0
 ```
 
 #### MODE temperature

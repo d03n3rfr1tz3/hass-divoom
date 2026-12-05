@@ -97,6 +97,7 @@ VALID_MODES = [
     'scoreboard',
     'signal',
     'sleep',
+    'store',
     'temperature',
     'text',
     'timer',
@@ -469,6 +470,23 @@ class DivoomNotificationService(BaseNotificationService):
                 value = data.get(PARAM_VALUE)
                 frequency = data.get(PARAM_FREQUENCY)
                 self._device.show_radio(value=value, frequency=frequency)
+
+            elif mode == "store":
+                files = data.get(PARAM_FILE)
+                if not files:
+                    _LOGGER.error("Service call needs a file")
+                    return False
+                if isinstance(files, str): files = [files]
+                paths = []
+                for image_file in files:
+                    image_path = self._resolve_path(self._media_directory, image_file)
+                    if image_path is None:
+                        _LOGGER.error("file '{0}' is outside of the configured media directory".format(image_file))
+                        return False
+                    paths.append(image_path)
+                number = data.get(PARAM_NUMBER)
+                time = data.get(PARAM_TIME)
+                self._device.store_slot(paths, number=number, time=time)
 
             elif mode == "raw":
                 raw = data.get(PARAM_RAW)

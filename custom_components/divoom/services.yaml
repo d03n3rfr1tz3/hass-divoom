@@ -786,6 +786,32 @@ temperature:
       selector:
         color_rgb:
 
+store:
+  fields:
+    device:
+      required: true
+      example: divoom_pixoo_max
+      selector:
+        text:
+    file:
+      required: true
+      example: ["ha32.gif", "smiley32.gif"]
+      selector:
+        object:
+    number:
+      required: true
+      example: 0
+      selector:
+        number:
+          min: 0
+          max: 2
+          mode: box
+    time:
+      required: false
+      example: 100
+      selector:
+        text:
+
 raw:
   fields:
     device:
