@@ -82,7 +82,7 @@ def test_16x16_devices_store_without_flag_frames(monkeypatch, tmp_path, cls):
     assert [byte for _, args, _ in calls[1:-1] for byte in args[7:]] == blob
 
 
-@pytest.mark.parametrize("cls", [Tivoo, Tiivoo2])
+@pytest.mark.parametrize("cls", [Tivoo])
 def test_devices_without_slots_refuse(tmp_path, cls):
     with pytest.raises(DivoomUnsupportedError):
         cls(mac="11:22:33:44:55:66").store_slot([solid_gif(str(tmp_path / "a.gif"), 2)], number=0)
@@ -153,3 +153,16 @@ def test_minitoo_page_outside_the_two_is_refused(monkeypatch, tmp_path, number):
     with pytest.raises(ValueError):
         device.store_slot([solid_gif(str(tmp_path / "a.gif"), 2, size=64)], number=number)
     assert sent == []
+
+
+def test_tiivoo2_stores_on_custom_1_only(monkeypatch, tmp_path):
+    device = Tiivoo2(mac="11:22:33:44:55:66")
+    sent = []
+    monkeypatch.setattr(device, "send_json", lambda payload: sent.append(payload) or 1)
+    monkeypatch.setattr(device, "send_command", lambda command, args=None, skipRead=None, timeout=0.2: 1)
+    monkeypatch.setattr(device, "_await_mark", lambda mark, timeout: True)
+    gif = solid_gif(str(tmp_path / "a.gif"), 2, size=64)
+    assert device.store_slot([gif], number=0) == 1
+    assert sent[0]["ClockId"] == 984 and sent[0]["CustomId"] == 900101
+    with pytest.raises(ValueError):
+        device.store_slot([gif], number=1)
