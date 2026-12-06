@@ -5,6 +5,7 @@ from .divoom import Divoom
 class Ditoo(Divoom):
     """Class Ditoo encapsulates the Ditoo Bluetooth communication."""
     marquee = True
+    slots = 3
     fallbackport = 2
 
     def __init__(self, adapter=None, host=None, mac=None, port=1, escapePayload=False, logger=None):

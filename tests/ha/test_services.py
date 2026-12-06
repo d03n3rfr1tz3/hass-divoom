@@ -394,6 +394,11 @@ DISPATCH_CASES = [
          "file": os.path.join("pixelart", "ha16.gif")},
     ),
     ("design", {"number": 2}, {"number": 2}, "show_design", (), {"number": 2}),
+    (
+        "store",
+        {"file": ["ha16.gif", "ha16.gif"], "number": 1}, {"file": ["ha16.gif", "ha16.gif"], "number": 1},
+        "store_slot", ([os.path.join("pixelart", "ha16.gif")] * 2,), {"number": 1, "time": None},
+    ),
     ("effects", {"number": 2}, {"number": 2}, "show_effects", (), {"number": 2}),
     (
         "visualization",
@@ -569,6 +574,7 @@ async def test_notify_and_service_paths_match(hass, mode, params, notify_data, m
         ("weather", {}),
         ("temperature", {}),
         ("raw", {}),
+        ("store", {"number": 0}),
     ],
 )
 async def test_service_requires_mandatory_field(hass, mode, params):
