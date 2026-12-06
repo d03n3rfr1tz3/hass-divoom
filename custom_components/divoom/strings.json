@@ -800,7 +800,7 @@
     },
     "store": {
       "name": "Store in slot",
-      "description": "Stores images, one after another, as one animation in a slot of the device (Pixoo Max, Pixoo, Ditoo and Timebox: slots 0 to 2, kept across power cuts). Show it with the design action and the same number.",
+      "description": "Stores images, one after another, as one animation in a slot of the device (Pixoo Max, Pixoo, Ditoo and Timebox: slots 0 to 2, kept across power cuts). Show it with the design action and the same number. On the MiniToo and Tiivoo 2 each image becomes an item on a custom page (0 = Custom 1, 1 = Custom 2 on the MiniToo); show it with the clock action and clock_id 984 or 986.",
       "fields": {
         "device": {
           "name": "Device",
