@@ -102,7 +102,6 @@ class Divoom:
     marquee = False
     slots = 3 # design slots, Custom 1-3 in the app, the minis have none
     slotchunksize = 256
-    slotsenddelay = 0.02
     background = None
     senddelay = 0
     lastsend = 0
@@ -894,18 +893,13 @@ class Divoom:
         if not blob: return 0
 
         size = list(len(blob).to_bytes(4, byteorder='little'))
-        senddelay = self.senddelay
-        self.senddelay = max(senddelay, self.slotsenddelay) # the app's pace, a long transfer outruns the display otherwise
-        try:
-            result = self.send_command("set user gif", [0x00] + size + [number], skipRead=True)
-            sleep(0.2)
-            for index, part in enumerate(self.chunks(blob, self.slotchunksize)):
-                result = self.send_command("set user gif", [0x01] + size + list(index.to_bytes(2, byteorder='little')) + part, skipRead=True)
-                if not result:
-                    raise OSError(errno.ENOTCONN, "{0}: slot transfer truncated after {1} chunks".format(self.type, index))
-            result = self.send_command("set user gif", [0x02], skipRead=True)
-        finally:
-            self.senddelay = senddelay
+        result = self.send_command("set user gif", [0x00] + size + [number], skipRead=True)
+        sleep(0.2)
+        for index, part in enumerate(self.chunks(blob, self.slotchunksize)):
+            result = self.send_command("set user gif", [0x01] + size + list(index.to_bytes(2, byteorder='little')) + part, skipRead=True)
+            if not result:
+                raise OSError(errno.ENOTCONN, "{0}: slot transfer truncated after {1} chunks".format(self.type, index))
+        result = self.send_command("set user gif", [0x02], skipRead=True)
         self.logger.info("{0}: stored {1} images ({2} bytes) in slot {3}".format(self.type, len(files), len(blob), number))
         return result
 

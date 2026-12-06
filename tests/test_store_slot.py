@@ -62,12 +62,6 @@ def test_images_are_joined_with_the_flag_frames_once(monkeypatch, tmp_path):
     assert len(calls) - 2 == -(-len(blob) // 256)
 
 
-def test_send_delay_is_restored(monkeypatch, tmp_path):
-    device, _ = _recording_device(monkeypatch)
-    device.store_slot([solid_gif(str(tmp_path / "a.gif"), 2, size=32)], number=0)
-    assert device.senddelay == 0
-
-
 @pytest.mark.parametrize("number", [-1, 3])
 def test_slot_outside_the_three_is_refused(monkeypatch, tmp_path, number):
     device, calls = _recording_device(monkeypatch)
@@ -102,7 +96,7 @@ def _custom_device(monkeypatch, answered=True):
     """MiniToo that records JSON requests and 0xbe packets; every awaited mark arrives unless answered is False."""
     device = MiniToo(mac="11:22:33:44:55:66")
     sent = []
-    monkeypatch.setattr(device, "send_json", lambda payload: sent.append(("json", payload)) or 1)
+    monkeypatch.setattr(device, "send_json", lambda payload, skipRead=None: sent.append(("json", payload)) or 1)
     monkeypatch.setattr(device, "send_command",
         lambda command, args=None, skipRead=None, timeout=0.2: sent.append(("cmd", command, list(args or []))) or 1)
     monkeypatch.setattr(device, "_await_mark", lambda mark, timeout: answered)
@@ -168,7 +162,7 @@ def test_minitoo_page_outside_the_two_is_refused(monkeypatch, tmp_path, number):
 def test_tiivoo2_stores_on_custom_1_only(monkeypatch, tmp_path):
     device = Tiivoo2(mac="11:22:33:44:55:66")
     sent = []
-    monkeypatch.setattr(device, "send_json", lambda payload: sent.append(payload) or 1)
+    monkeypatch.setattr(device, "send_json", lambda payload, skipRead=None: sent.append(payload) or 1)
     monkeypatch.setattr(device, "send_command", lambda command, args=None, skipRead=None, timeout=0.2: 1)
     monkeypatch.setattr(device, "_await_mark", lambda mark, timeout: True)
     gif = solid_gif(str(tmp_path / "a.gif"), 2, size=64)
@@ -259,40 +253,32 @@ def test_slot_transfer_on_the_wire(tmp_path, cls, size, escape):
 @pytest.mark.parametrize("senddelay", [0, 0.05])
 @pytest.mark.parametrize(("cls", "size"), SLOT_DEVICES)
 def test_slot_transfer_timing(monkeypatch, tmp_path, cls, size, senddelay):
-    """0.2 s after the start packet, then chunks and end packet at least 20 ms
-    apart. Afterwards senddelay alone paces again."""
+    """0.2 s after the start packet, then chunks and end packet paced by senddelay alone."""
     clock = FakeClock(monkeypatch)
     device, recorder, peer = make_connected_device(cls)
     device.senddelay = senddelay
     stamps = _stamps(recorder, clock)
-    gif = solid_gif(str(tmp_path / "a.gif"), 20, size=size)
     try:
-        device.store_slot([gif], number=0)
-        stored = len(stamps)
-        device.show_image(gif)
+        device.store_slot([solid_gif(str(tmp_path / "a.gif"), 20, size=size)], number=0)
     finally:
         _close(device, recorder, peer)
 
     gaps = _gaps(stamps)
-    assert stored >= 5 and len(stamps) > stored + 1
+    assert len(stamps) >= 5
     assert gaps[0] == pytest.approx(0.2)
-    assert gaps[1:stored - 1] == pytest.approx([max(senddelay, 0.02)] * (stored - 2))
-    assert gaps[stored - 1:] == pytest.approx([senddelay] * (len(gaps) - stored + 1))
-    assert device.senddelay == senddelay
+    assert gaps[1:] == pytest.approx([senddelay] * (len(gaps) - 1))
 
 
 @pytest.mark.parametrize(("cls", "size"), SLOT_DEVICES)
-def test_cut_slot_transfer_raises_and_restores_senddelay(monkeypatch, tmp_path, cls, size):
+def test_cut_slot_transfer_raises(monkeypatch, tmp_path, cls, size):
     FakeClock(monkeypatch)
     device, recorder, peer = make_connected_device(cls)
-    device.senddelay = 0.05
     _cut_after(device, recorder, 3)
     try:
         with pytest.raises(OSError, match="truncated after 2 chunks"):
             device.store_slot([solid_gif(str(tmp_path / "a.gif"), 20, size=size)], number=0)
     finally:
         _close(device, recorder, peer)
-    assert device.senddelay == 0.05
 
 
 def test_pixoo_max_joins_16x16_frames_and_stills_behind_the_flag_frames(monkeypatch, tmp_path):
@@ -485,7 +471,6 @@ def test_cut_custom_page_transfer_raises(monkeypatch, tmp_path, cls):
         _close(device, recorder, peer)
 
 
-@pytest.mark.xfail(strict=True, reason="at DEBUG send_json reads the answer itself and swallows the file request")
 @pytest.mark.parametrize("cls", CUSTOM_DEVICES)
 def test_custom_page_with_debug_logging(monkeypatch, tmp_path, caplog, cls):
     monkeypatch.setattr(cls, "CUSTOM_MAX_ITEMS", 2)

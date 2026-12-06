@@ -196,9 +196,9 @@ class Divoom128(Divoom):
         self.message_buf = list(buf[at + 6:])
         return flag, int.from_bytes(buf[at + 4:at + 6], "little")
 
-    def send_json(self, payload):
+    def send_json(self, payload, skipRead=None):
         """Send a JSON request over SPP, the way the app mirrors its cloud calls"""
-        return self.send_command("set json", list(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")))
+        return self.send_command("set json", list(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")), skipRead=skipRead)
 
     def send_media(self, images, speed=1000):
         """Send frames to the Divoom device as one zstd compressed animation"""
@@ -230,7 +230,7 @@ class Divoom128(Divoom):
             fileid = "group1/M00/HA/{0:02d}/ha{1}".format(number + 1, hashlib.sha1(payload).hexdigest()[:32])
             self.drop_message_buffer()
             self.send_json(dict(page, AuthorId=0, Command="Channel/SetCustom", CustomId=self.CUSTOM_ID_BASE + number * 1000 + index + 1,
-                                FileId=fileid, GalleryId=0))
+                                FileId=fileid, GalleryId=0), skipRead=True)
             if not self._await_mark(self.FILE_REQUEST_MARK, 6):
                 self.logger.warning("{0}: no request for {1}, skipping it".format(self.type, file))
                 continue
