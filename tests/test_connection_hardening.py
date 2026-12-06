@@ -24,6 +24,7 @@ from custom_components.divoom.devices.timoo import Timoo
 from tests.cases import PIXELART_DIR
 from tests.support import (
     ConnectedSocket,
+    FakeClock,
     FakeSocket,
     PeerSocket,
     RecordingSocket,
@@ -687,24 +688,10 @@ def test_resend_window_allows_for_the_proxy_delay(host, expected):
 # --- pacing ---
 
 
-class _Clock:
-    """time.monotonic() that only moves when slept or advanced by hand."""
-
-    def __init__(self, monkeypatch):
-        self.now = 100.0
-        self.slept = []
-        monkeypatch.setattr(divoom_module.time, "monotonic", lambda: self.now)
-        monkeypatch.setattr(divoom_module.time, "sleep", self.sleep)
-
-    def sleep(self, seconds):
-        self.slept.append(seconds)
-        self.now += seconds
-
-
 def test_send_payload_keeps_a_minimum_gap_between_writes(monkeypatch):
     """Back-to-back messages are held apart by senddelay. The first one has
     nothing to keep a gap to."""
-    clock = _Clock(monkeypatch)
+    clock = FakeClock(monkeypatch)
     device, _, server_sock = make_connected_device(Pixoo)
     device.senddelay = 0.015
     try:
@@ -722,7 +709,7 @@ def test_send_payload_keeps_a_minimum_gap_between_writes(monkeypatch):
 def test_send_payload_counts_time_already_spent(monkeypatch, elapsed, expected):
     """Only the rest of the gap is slept. Once senddelay has passed, for
     example while waiting on the link, the next write goes out at once."""
-    clock = _Clock(monkeypatch)
+    clock = FakeClock(monkeypatch)
     device, _, server_sock = make_connected_device(Pixoo)
     device.senddelay = 0.015
     try:
@@ -757,7 +744,7 @@ def test_send_payload_does_not_pace_a_classic_device(monkeypatch, host):
 def test_send_payload_paces_a_128_device_via_proxy(monkeypatch):
     """The 128 upload listens for resend requests in a fixed window, so it
     must not run ahead of the device through the proxy's buffers."""
-    clock = _Clock(monkeypatch)
+    clock = FakeClock(monkeypatch)
     device, _, server_sock = make_connected_device(MiniToo, host="10.0.0.5")
     device.senddelay = 0.015
     try:

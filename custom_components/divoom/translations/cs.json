@@ -159,6 +159,9 @@
     "mode_failed": {
       "message": "Akce {mode} se nezdařila. Podrobnosti najdete v protokolu Home Assistanta."
     },
+    "mode_invalid": {
+      "message": "Akce {mode} dostala neplatnou hodnotu: {error}"
+    },
     "mode_unsupported": {
       "message": "Zařízení {device} nepodporuje akci {mode}."
     }
@@ -799,24 +802,24 @@
       }
     },
     "store": {
-      "name": "Store in slot",
-      "description": "Stores images, one after another, as one animation in a slot of the device (Pixoo Max, Pixoo, Ditoo and Timebox: slots 0 to 2, kept across power cuts). Show it with the design action and the same number.",
+      "name": "Uložit do slotu",
+      "description": "Uloží obrázky jeden po druhém jako jednu animaci do slotu zařízení (sloty 0 až 2, zachovají se i po výpadku napájení; ne na Aurabox a Timebox Mini). Zobrazíte ji akcí Design se stejným číslem. Na MiniToo, Tiivoo 2 a FlowToo se každý obrázek stane položkou vlastní stránky (0 = Custom 1, 1 = Custom 2, ne na Tiivoo 2); zobrazíte ji akcí Hodiny s clock_id 984 nebo 986.",
       "fields": {
         "device": {
-          "name": "Device",
-          "description": "The Divoom device to send this to."
+          "name": "Zařízení",
+          "description": "Zařízení Divoom, kterému se má příkaz odeslat."
         },
         "file": {
-          "name": "Files",
-          "description": "The image files, relative to the media directory, in the order they play."
+          "name": "Soubory",
+          "description": "Soubory s obrázky, relativně k adresáři médií, v pořadí, v jakém se mají přehrát."
         },
         "number": {
           "name": "Slot",
-          "description": "The slot to store in, starting from 0."
+          "description": "Slot, do kterého se má ukládat, počínaje 0."
         },
         "time": {
-          "name": "Frame time",
-          "description": "The time in milliseconds between each frame. Defaults to the timing of the GIF."
+          "name": "Čas snímku",
+          "description": "Čas v milisekundách mezi jednotlivými snímky. Ve výchozím nastavení se použije časování souboru GIF."
         }
       }
     },

@@ -100,6 +100,9 @@ class Divoom:
 
     escapePayload = False
     marquee = False
+    slots = 3 # design slots, Custom 1-3 in the app, the minis have none
+    slotchunksize = 256
+    slotsenddelay = 0.02
     background = None
     senddelay = 0
     lastsend = 0
@@ -866,10 +869,6 @@ class Divoom:
         """Show image or animation on the Divoom device"""
         frames, framesCount = self.process_image(file, time=time)
         return self.send_frames(frames, framesCount)
-
-    slots = 0 # devices with design slots set this, Pixoo Max, Pixoo, Ditoo and Timebox have 3
-    slotchunksize = 256
-    slotsenddelay = 0.02
 
     def store_slot(self, files, number=None, time=None):
         """Store the images, one after another, as one animation in slot number (0-2).

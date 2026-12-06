@@ -32,7 +32,10 @@ from custom_components.divoom.devices.aurabox import Aurabox
 from custom_components.divoom.devices.backpack import Backpack
 from custom_components.divoom.devices.ditoo import Ditoo
 from custom_components.divoom.devices.divoom import DivoomUnsupportedError
+from custom_components.divoom.devices.flowtoo import FlowToo
+from custom_components.divoom.devices.minitoo import MiniToo
 from custom_components.divoom.devices.pixoo import Pixoo
+from custom_components.divoom.devices.tiivoo2 import Tiivoo2
 from custom_components.divoom.devices.timeboxmini import TimeboxMini
 from custom_components.divoom.notify import VALID_MODES
 from custom_components.divoom.services import (
@@ -964,6 +967,22 @@ async def test_connection_loss_raises_a_translated_error(hass):
     assert error.value.translation_placeholders == {"mode": "light"}
 
 
+@pytest.mark.parametrize(("device_cls", "number"), [(MiniToo, 2), (Tiivoo2, 1), (FlowToo, 2)])
+async def test_store_on_a_page_the_device_lacks_is_refused_as_invalid(hass, device_cls, number):
+    """The schema allows 0-2 for every device, the device itself refuses a page it lacks."""
+    assert await async_setup_component(hass, DOMAIN, {})
+    entry, service = register_device(hass)
+    service._device.store_slot.side_effect = device_cls(mac="11:22:33:44:55:66").store_slot
+
+    with pytest.raises(ServiceValidationError) as error:
+        await hass.services.async_call(
+            DOMAIN, "store", {CONF_DEVICE: device_slug(entry), "file": ["ha16.gif"], "number": number}, blocking=True
+        )
+
+    assert error.value.translation_key == "mode_invalid"
+    assert "custom page" in error.value.translation_placeholders["error"]
+
+
 def test_notify_path_continues_on_unsupported_modes():
     """notify.<device> skips unsupported modes and reports success, for
     backwards compatibility."""
@@ -1249,6 +1268,7 @@ def test_services_yaml_strings_and_translations_stay_in_sync():
         "device_not_found",
         "device_not_loaded",
         "mode_failed",
+        "mode_invalid",
         "mode_unsupported",
     }
 

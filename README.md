@@ -650,9 +650,9 @@ data:
 ```
 
 #### MODE store
-Stores images in a slot of the device, which keeps them across power cuts. The images are joined into one animation in the given order. Show the slot afterwards with [MODE design](#mode-design) and the same number. The Pixoo Max, Pixoo, Ditoo and Timebox support it, with three slots each (`0`-`2`, the Custom 1-3 of the Divoom app). Storing takes about a second per image, showing the slot is only two short commands.
+Stores images in a slot of the device, which keeps them across power cuts. The images are joined into one animation in the given order. Show the slot afterwards with [MODE design](#mode-design) and the same number. The devices have three slots each (`0`-`2`, the Custom 1-3 of the Divoom app), only the Aurabox and Timebox Mini don't support it. Storing takes about a second per image, showing the slot is only two short commands.
 
-The MiniToo and Tiivoo 2 store on a custom page of the Divoom app instead: each image becomes its own item, and the device plays the items in turn. `number` is the page, `0` for Custom 1 (both) and `1` for Custom 2 (MiniToo only). Storing again replaces the items in place and removes any left over. Show the page with [MODE clock](#mode-clock) and `clock_id` `984` (Custom 1) or `986` (Custom 2).
+The MiniToo, Tiivoo 2 and FlowToo store on a custom page of the Divoom app instead: each image becomes its own item, and the device plays the items in turn. `number` is the page, `0` for Custom 1 and `1` for Custom 2 (not on the Tiivoo 2). Storing again replaces the items in place and removes any left over. Show the page with [MODE clock](#mode-clock) and `clock_id` `984` (Custom 1) or `986` (Custom 2).
 
 | Parameter | Required | Description |
 | ---       | :---:    | --- |

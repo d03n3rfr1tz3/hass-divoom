@@ -23,7 +23,7 @@ class Divoom128(Divoom):
     MEDIA_WINDOW_LOG = 17
     REQUEST_MARK = b"\x04\x8b\x55"
 
-    customclocks = [] # clock ids of the Divoom app's custom pages, for devices that have them
+    customclocks = [984, 986] # clock ids of the Divoom app's Custom 1 and Custom 2 pages
     CUSTOM_FILE = 0xbe # command carrying a custom page item's file
     CUSTOM_ID_BASE = 900100 # item ids this integration uses, page number * 1000 + position on top
     CUSTOM_MAX_ITEMS = 64

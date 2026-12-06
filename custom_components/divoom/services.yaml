@@ -810,7 +810,11 @@ store:
       required: false
       example: 100
       selector:
-        text:
+        number:
+          min: 0
+          max: 65535
+          unit_of_measurement: ms
+          mode: box
 
 raw:
   fields:

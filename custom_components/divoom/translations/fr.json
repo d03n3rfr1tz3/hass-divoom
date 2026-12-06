@@ -159,6 +159,9 @@
     "mode_failed": {
       "message": "L'action {mode} a échoué. Consultez le journal de Home Assistant pour plus de détails."
     },
+    "mode_invalid": {
+      "message": "L'action {mode} a reçu une valeur non valide : {error}"
+    },
     "mode_unsupported": {
       "message": "L'appareil {device} ne prend pas en charge l'action {mode}."
     }
@@ -799,24 +802,24 @@
       }
     },
     "store": {
-      "name": "Store in slot",
-      "description": "Stores images, one after another, as one animation in a slot of the device (Pixoo Max, Pixoo, Ditoo and Timebox: slots 0 to 2, kept across power cuts). Show it with the design action and the same number.",
+      "name": "Enregistrer dans un emplacement",
+      "description": "Enregistre des images, l'une après l'autre, comme une seule animation dans un emplacement de l'appareil (emplacements 0 à 2, conservés en cas de coupure de courant ; pas sur l'Aurabox et le Timebox Mini). Affichez-la avec l'action Design et le même numéro. Sur le MiniToo, le Tiivoo 2 et le FlowToo, chaque image devient un élément d'une page personnalisée (0 = Custom 1, 1 = Custom 2, pas sur le Tiivoo 2) ; affichez-la avec l'action Horloge et clock_id 984 ou 986.",
       "fields": {
         "device": {
-          "name": "Device",
-          "description": "The Divoom device to send this to."
+          "name": "Appareil",
+          "description": "L'appareil Divoom auquel envoyer cette action."
         },
         "file": {
-          "name": "Files",
-          "description": "The image files, relative to the media directory, in the order they play."
+          "name": "Fichiers",
+          "description": "Les fichiers image, relatifs au répertoire multimédia, dans l'ordre de lecture."
         },
         "number": {
-          "name": "Slot",
-          "description": "The slot to store in, starting from 0."
+          "name": "Emplacement",
+          "description": "L'emplacement où enregistrer, à partir de 0."
         },
         "time": {
-          "name": "Frame time",
-          "description": "The time in milliseconds between each frame. Defaults to the timing of the GIF."
+          "name": "Durée par image",
+          "description": "Le temps en millisecondes entre chaque image. Par défaut, la synchronisation du GIF est utilisée."
         }
       }
     },

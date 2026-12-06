@@ -159,6 +159,9 @@
     "mode_failed": {
       "message": "The {mode} action failed. See the Home Assistant log for details."
     },
+    "mode_invalid": {
+      "message": "The {mode} action got an invalid value: {error}"
+    },
     "mode_unsupported": {
       "message": "The {device} does not support the {mode} action."
     }
@@ -800,7 +803,7 @@
     },
     "store": {
       "name": "Store in slot",
-      "description": "Stores images, one after another, as one animation in a slot of the device (Pixoo Max, Pixoo, Ditoo and Timebox: slots 0 to 2, kept across power cuts). Show it with the design action and the same number. On the MiniToo and Tiivoo 2 each image becomes an item on a custom page (0 = Custom 1, 1 = Custom 2 on the MiniToo); show it with the clock action and clock_id 984 or 986.",
+      "description": "Stores images, one after another, as one animation in a slot of the device (slots 0 to 2, kept across power cuts; not on the Aurabox and Timebox Mini). Show it with the design action and the same number. On the MiniToo, Tiivoo 2 and FlowToo each image becomes an item on a custom page (0 = Custom 1, 1 = Custom 2, not on the Tiivoo 2); show it with the clock action and clock_id 984 or 986.",
       "fields": {
         "device": {
           "name": "Device",

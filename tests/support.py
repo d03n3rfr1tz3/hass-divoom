@@ -243,6 +243,26 @@ class PeerSocket:
         return getattr(self._real, name)
 
 
+class FakeClock:
+    """time.monotonic() that only moves when slept or advanced by hand. With
+    wall=True time.time() follows it too."""
+
+    def __init__(self, monkeypatch, wall=False):
+        from custom_components.divoom.devices import divoom as divoom_module
+
+        self.now = 100.0
+        self.slept = []
+        monkeypatch.setattr(divoom_module.time, "monotonic", lambda: self.now)
+        monkeypatch.setattr(divoom_module.time, "sleep", self.sleep)
+        monkeypatch.setattr(divoom_module, "sleep", self.sleep)
+        if wall:
+            monkeypatch.setattr(divoom_module.time, "time", lambda: self.now)
+
+    def sleep(self, seconds):
+        self.slept.append(seconds)
+        self.now += seconds
+
+
 def solid_color(index: int) -> tuple[int, int, int]:
     """A distinct color per frame index, below 512."""
     return (index % 256, index // 256 * 64, 128)

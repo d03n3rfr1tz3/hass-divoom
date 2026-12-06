@@ -159,6 +159,9 @@
     "mode_failed": {
       "message": "De actie {mode} is mislukt. Bekijk het Home Assistant-logboek voor details."
     },
+    "mode_invalid": {
+      "message": "De actie {mode} kreeg een ongeldige waarde: {error}"
+    },
     "mode_unsupported": {
       "message": "Het apparaat {device} ondersteunt de actie {mode} niet."
     }
@@ -799,24 +802,24 @@
       }
     },
     "store": {
-      "name": "Store in slot",
-      "description": "Stores images, one after another, as one animation in a slot of the device (Pixoo Max, Pixoo, Ditoo and Timebox: slots 0 to 2, kept across power cuts). Show it with the design action and the same number.",
+      "name": "Opslaan in slot",
+      "description": "Slaat afbeeldingen na elkaar op als één animatie in een slot van het apparaat (slots 0 tot en met 2, blijven bewaard bij stroomuitval; niet op de Aurabox en Timebox Mini). Toon het met de actie Ontwerp en hetzelfde nummer. Op de MiniToo, de Tiivoo 2 en de FlowToo wordt elke afbeelding een item op een aangepaste pagina (0 = Custom 1, 1 = Custom 2, niet op de Tiivoo 2); toon die met de actie Klok en clock_id 984 of 986.",
       "fields": {
         "device": {
-          "name": "Device",
-          "description": "The Divoom device to send this to."
+          "name": "Apparaat",
+          "description": "Het Divoom-apparaat waarnaar dit wordt gestuurd."
         },
         "file": {
-          "name": "Files",
-          "description": "The image files, relative to the media directory, in the order they play."
+          "name": "Bestanden",
+          "description": "De afbeeldingsbestanden, relatief ten opzichte van de mediamap, in de volgorde waarin ze worden afgespeeld."
         },
         "number": {
           "name": "Slot",
-          "description": "The slot to store in, starting from 0."
+          "description": "Het slot om in op te slaan, vanaf 0."
         },
         "time": {
-          "name": "Frame time",
-          "description": "The time in milliseconds between each frame. Defaults to the timing of the GIF."
+          "name": "Framewisseltijd",
+          "description": "De tijd in milliseconden tussen elk frame. Standaard wordt de timing van de GIF gebruikt."
         }
       }
     },

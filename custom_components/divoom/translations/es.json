@@ -159,6 +159,9 @@
     "mode_failed": {
       "message": "La acción {mode} ha fallado. Consulta el registro de Home Assistant para más detalles."
     },
+    "mode_invalid": {
+      "message": "La acción {mode} recibió un valor no válido: {error}"
+    },
     "mode_unsupported": {
       "message": "El dispositivo {device} no admite la acción {mode}."
     }
@@ -799,24 +802,24 @@
       }
     },
     "store": {
-      "name": "Store in slot",
-      "description": "Stores images, one after another, as one animation in a slot of the device (Pixoo Max, Pixoo, Ditoo and Timebox: slots 0 to 2, kept across power cuts). Show it with the design action and the same number.",
+      "name": "Guardar en ranura",
+      "description": "Guarda imágenes, una tras otra, como una sola animación en una ranura del dispositivo (ranuras 0 a 2, se conservan tras un corte de corriente; no en el Aurabox ni el Timebox Mini). Se muestra con la acción Diseño y el mismo número. En el MiniToo, el Tiivoo 2 y el FlowToo cada imagen se convierte en un elemento de una página personalizada (0 = Custom 1, 1 = Custom 2, no en el Tiivoo 2); se muestra con la acción Reloj y clock_id 984 o 986.",
       "fields": {
         "device": {
-          "name": "Device",
-          "description": "The Divoom device to send this to."
+          "name": "Dispositivo",
+          "description": "El dispositivo Divoom al que se envía esta acción."
         },
         "file": {
-          "name": "Files",
-          "description": "The image files, relative to the media directory, in the order they play."
+          "name": "Archivos",
+          "description": "Los archivos de imagen, relativos al directorio multimedia, en el orden en que se reproducen."
         },
         "number": {
-          "name": "Slot",
-          "description": "The slot to store in, starting from 0."
+          "name": "Ranura",
+          "description": "La ranura en la que guardar, empezando por 0."
         },
         "time": {
-          "name": "Frame time",
-          "description": "The time in milliseconds between each frame. Defaults to the timing of the GIF."
+          "name": "Tiempo por fotograma",
+          "description": "El tiempo en milisegundos entre cada fotograma. De forma predeterminada se usa la temporización del GIF."
         }
       }
     },

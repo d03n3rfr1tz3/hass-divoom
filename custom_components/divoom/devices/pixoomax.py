@@ -13,8 +13,6 @@ class PixooMax(Divoom):
         self.colorpalette = None
         if escapePayload == None: escapePayload = False
         Divoom.__init__(self, adapter, host, mac, port, escapePayload, logger)
-    
-    slots = 3
 
     def show_alarm(self, number=None, time=None, weekdays=None, alarmMode=None, triggerMode=None, frequency=None, volume=None):
         Divoom.show_alarm(self, number=number, time=time, weekdays=weekdays, alarmMode=0, triggerMode=0, frequency=0, volume=1)

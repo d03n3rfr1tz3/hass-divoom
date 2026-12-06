@@ -155,7 +155,7 @@ data:
   device: YOUR_DIVOOM_DEVICE
   raw: [0x74, 0x64]
 
-# store images as one animation in slot 1 (kept across power cuts)
+# store images as one animation in the first slot (kept across power cuts)
 action: divoom.store
 data:
   device: YOUR_DIVOOM_DEVICE
@@ -164,7 +164,7 @@ data:
     - smiley32.gif
   number: 0
 
-# show slot 1
+# show the first slot
 action: divoom.design
 data:
   device: YOUR_DIVOOM_DEVICE
