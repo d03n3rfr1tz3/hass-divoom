@@ -522,6 +522,25 @@ def test_custom_page_resends_a_requested_chunk(monkeypatch, tmp_path, cls, after
 
 
 @pytest.mark.parametrize("cls", CUSTOM_DEVICES)
+def test_custom_page_deletes_wait_for_no_answer(monkeypatch, tmp_path, caplog, cls):
+    """The deletes go out without reading an answer, even with debug logging."""
+    _, device, recorder, peer = _custom_page(monkeypatch, cls)
+    caplog.set_level(logging.DEBUG, logger=device.logger.name)
+    skips = []
+    send_payload = device.send_payload
+    def spy(payload, skipRead=None, timeout=0.2):
+        if b"DeleteCustom" in bytes(payload): skips.append(skipRead)
+        return send_payload(payload, skipRead=skipRead, timeout=timeout)
+    monkeypatch.setattr(device, "send_payload", spy)
+    try:
+        assert device.store_slot([_noise_gif(str(tmp_path / "a.gif"), 3)], number=0) == 1
+    finally:
+        _close(device, recorder, peer)
+
+    assert skips == [True] * (cls.CUSTOM_MAX_ITEMS - 1)
+
+
+@pytest.mark.parametrize("cls", CUSTOM_DEVICES)
 def test_cut_custom_page_transfer_raises(monkeypatch, tmp_path, cls):
     _, device, recorder, peer = _custom_page(monkeypatch, cls)
     _cut_after(device, recorder, 3)

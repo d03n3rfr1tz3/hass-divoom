@@ -241,7 +241,7 @@ class Divoom128(Divoom):
             self._serve_resend_window(packets, budget, self.CUSTOM_FILE, FILE_RESEND_MARK)
             stored += 1
         for index in range(len(files), self.CUSTOM_MAX_ITEMS):
-            self.send_json(dict(page, Command="Channel/DeleteCustom", CustomId=self.CUSTOM_ID_BASE + number * 1000 + index + 1))
+            self.send_json(dict(page, Command="Channel/DeleteCustom", CustomId=self.CUSTOM_ID_BASE + number * 1000 + index + 1), skipRead=True)
         self.drop_message_buffer()
         self.logger.info("{0}: stored {1} of {2} images on custom page {3}".format(self.type, stored, len(files), number))
         return stored

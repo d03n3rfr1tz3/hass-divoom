@@ -434,6 +434,9 @@ class DivoomNotificationService(BaseNotificationService):
                 if image_path is None:
                     _LOGGER.error("file '{0}' is outside of the configured media directory".format(image_file))
                     return False
+                if not os.path.isfile(image_path):
+                    _LOGGER.error("file '{0}' not found".format(image_file))
+                    return False
                 time = data.get(PARAM_TIME)
                 self._device.show_image(image_path, time=time)
 
@@ -482,6 +485,9 @@ class DivoomNotificationService(BaseNotificationService):
                     image_path = self._resolve_path(self._media_directory, image_file)
                     if image_path is None:
                         _LOGGER.error("file '{0}' is outside of the configured media directory".format(image_file))
+                        return False
+                    if not os.path.isfile(image_path):
+                        _LOGGER.error("file '{0}' not found".format(image_file))
                         return False
                     paths.append(image_path)
                 number = data.get(PARAM_NUMBER)
@@ -536,6 +542,9 @@ class DivoomNotificationService(BaseNotificationService):
                     image_path = self._resolve_path(self._media_directory, image_file)
                     if image_path is None:
                         _LOGGER.error("file '{0}' is outside of the configured media directory".format(image_file))
+                        return False
+                    if not os.path.isfile(image_path):
+                        _LOGGER.error("file '{0}' not found".format(image_file))
                         return False
                 size = data.get(PARAM_SIZE)
                 time = data.get(PARAM_TIME)

@@ -200,7 +200,7 @@ def test_send_message_weather_mode_converts_weather_value(
 
 
 def test_send_message_image_mode_joins_media_directory_and_calls_show_image():
-    service = make_mocked_service(media_directory="/media/pixelart")
+    service = make_mocked_service()
 
     result = service.send_message(
         data={PARAM_MODE: "image", PARAM_FILE: "smiley32.gif", PARAM_TIME: 5}
@@ -208,7 +208,7 @@ def test_send_message_image_mode_joins_media_directory_and_calls_show_image():
 
     assert result is True
     service._device.show_image.assert_called_once_with(
-        os.path.join("/media/pixelart", "smiley32.gif"), time=5
+        os.path.join("pixelart", "smiley32.gif"), time=5
     )
 
 

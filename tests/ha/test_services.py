@@ -762,6 +762,41 @@ async def test_image_outside_media_directory_raises(hass):
     service._device.show_image.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    ("mode", "params", "method"),
+    [
+        ("image", {"file": "missing.gif"}, "show_image"),
+        ("text", {"text": "Hi Divoom", "file": "missing.gif"}, "show_text"),
+    ],
+)
+async def test_missing_file_fails_without_dropping_the_connection(hass, mode, params, method):
+    """A typo in a file name is no connection loss."""
+    assert await async_setup_component(hass, DOMAIN, {})
+    entry, service = register_device(hass)
+
+    with pytest.raises(HomeAssistantError) as error:
+        await hass.services.async_call(DOMAIN, mode, {CONF_DEVICE: device_slug(entry), **params}, blocking=True)
+
+    assert error.value.translation_key == "mode_failed"
+    getattr(service._device, method).assert_not_called()
+    service._device.disconnect.assert_not_called()
+
+
+async def test_store_with_a_missing_file_stores_nothing(hass):
+    """A typo in one name must not store half the list or drop the connection."""
+    assert await async_setup_component(hass, DOMAIN, {})
+    entry, service = register_device(hass)
+
+    with pytest.raises(HomeAssistantError) as error:
+        await hass.services.async_call(
+            DOMAIN, "store", {CONF_DEVICE: device_slug(entry), "file": ["ha16.gif", "missing.gif"], "number": 0}, blocking=True
+        )
+
+    assert error.value.translation_key == "mode_failed"
+    service._device.store_slot.assert_not_called()
+    service._device.disconnect.assert_not_called()
+
+
 async def test_brightness_zero_is_sent(hass):
     """0 is a legitimate brightness and reaches the device."""
     assert await async_setup_component(hass, DOMAIN, {})
