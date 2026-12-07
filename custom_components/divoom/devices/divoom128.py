@@ -11,6 +11,7 @@ import datetime, errno, hashlib, json, time
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from .divoom import Divoom
+from .marks import FILE_REQUEST_MARK, FILE_RESEND_MARK, FILE_START_MARK, REQUEST_MARK
 
 MEDIA_MAX_BYTES = 307200 # largest compressed payload the protocol carries
 
@@ -21,15 +22,11 @@ class Divoom128(Divoom):
     maxframes = 92 # frame limit of the app editor
     senddelay = 0.015
     MEDIA_WINDOW_LOG = 17
-    REQUEST_MARK = b"\x04\x8b\x55"
 
     customclocks = [984, 986] # clock ids of the Divoom app's Custom 1 and Custom 2 pages
     CUSTOM_FILE = 0xbe # command carrying a custom page item's file
     CUSTOM_ID_BASE = 900100 # item ids this integration uses, page number * 1000 + position on top
     CUSTOM_MAX_ITEMS = 64
-    FILE_REQUEST_MARK = b"\x04\xbd\x55\x30" # device asks for the item's file
-    FILE_START_MARK = b"\x04\xbe\x55" # device takes the file transfer
-    FILE_DONE_MARK = b"\x04\xbd\x55\x13" # device has the whole file
 
     def __init__(self, adapter=None, host=None, mac=None, port=1, escapePayload=False, logger=None):
         self.screensize = 128
@@ -40,18 +37,6 @@ class Divoom128(Divoom):
         Divoom.__init__(self, adapter, host, mac, port, escapePayload, logger)
 
     # --- internals -------------------------------------------------------
-
-    def _await_mark(self, mark, timeout):
-        """Wait for mark in the device's answers and drop the buffer up to it."""
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            buf = bytes(self.message_buf)
-            at = buf.find(mark)
-            if at >= 0:
-                self.message_buf = list(buf[at + len(mark):])
-                return True
-            self.receive(timeout=0.1)
-        return False
 
     def _await_request(self, timeout=2.0):
         """Wait for the device to ask for the animation after the start packet.
@@ -159,34 +144,39 @@ class Divoom128(Divoom):
             result = self.send_command("set gif", packet, skipRead=True)
             self.receive(timeout=0)
             budget = self._serve_resends(packets, budget)
-        deadline = time.time() + self.resendwindow
-        while budget > 0 and time.time() < deadline:
-            if self.receive(timeout=0.05) > 0:
-                budget = self._serve_resends(packets, budget)
+        self._serve_resend_window(packets, budget)
         self.drop_message_buffer()
         return result
 
-    def _serve_resends(self, packets, budget):
+    def _serve_resend_window(self, packets, budget, command="set gif", mark=REQUEST_MARK):
+        """Keep answering resend requests for resendwindow seconds after the last chunk."""
+        deadline = time.time() + self.resendwindow
+        while budget > 0 and time.time() < deadline:
+            if self.receive(timeout=0.05) > 0:
+                budget = self._serve_resends(packets, budget, command, mark)
+
+    def _serve_resends(self, packets, budget, command="set gif", mark=REQUEST_MARK):
         """Answer pending resend requests, returning the remaining budget. The
         device counts chunk packets only, so its index i is our packets[1 + i]."""
         while budget > 0:
-            request = self._take_request()
+            request = self._take_request(mark)
             if request is None: break
             flag, index = request
             if flag == 0x01 and 0 <= index < len(packets) - 1:
                 self.logger.debug("{0}: resending chunk {1}".format(self.type, index))
-                self.send_command("set gif", packets[1 + index], skipRead=True)
+                self.send_command(command, packets[1 + index], skipRead=True)
                 budget -= 1
             # flag 0 mid-stream, or an index we never sent: nothing to do
         return budget
 
-    def _take_request(self):
+    def _take_request(self, mark=REQUEST_MARK):
         """Pop the next request out of the input buffer as (flag, index).
 
-        Wire format: 04 8b 55 <flag> [index LE16]. flag 0 asks for the animation
-        and carries no index, flag 1 asks for the chunk at index again."""
+        Wire format: mark (04 8b 55 by default) <flag> [index LE16]. flag 0 asks
+        for the transfer and carries no index, flag 1 asks for the chunk at index
+        again."""
         buf = bytes(self.message_buf)
-        at = buf.find(self.REQUEST_MARK)
+        at = buf.find(mark)
         if at < 0 or len(buf) < at + 4: return None
         flag = buf[at + 3]
         if flag != 0x01:
@@ -231,20 +221,25 @@ class Divoom128(Divoom):
             self.drop_message_buffer()
             self.send_json(dict(page, AuthorId=0, Command="Channel/SetCustom", CustomId=self.CUSTOM_ID_BASE + number * 1000 + index + 1,
                                 FileId=fileid, GalleryId=0), skipRead=True)
-            if not self._await_mark(self.FILE_REQUEST_MARK, 6):
+            if not self._await_mark(FILE_REQUEST_MARK, 6):
                 self.logger.warning("{0}: no request for {1}, skipping it".format(self.type, file))
                 continue
             size = list(len(payload).to_bytes(4, byteorder='little'))
             name = list(fileid.encode("ascii"))
-            self.send_command(self.CUSTOM_FILE, [0x00] + size + [len(name)] + name, skipRead=True)
-            if not self._await_mark(self.FILE_START_MARK, 4):
+            packets = [[0x00] + size + [len(name)] + name]
+            packets += [[0x01] + size + list(chunk.to_bytes(2, byteorder='little')) + part for chunk, part in enumerate(self.chunks(list(payload), self.chunksize))]
+            self.send_command(self.CUSTOM_FILE, packets[0], skipRead=True)
+            if not self._await_mark(FILE_START_MARK, 4):
                 self.logger.warning("{0}: the transfer of {1} was not taken, skipping it".format(self.type, file))
                 continue
-            for chunk, part in enumerate(self.chunks(list(payload), self.chunksize)):
-                if not self.send_command(self.CUSTOM_FILE, [0x01] + size + list(chunk.to_bytes(2, byteorder='little')) + part, skipRead=True):
+            budget = len(packets) # cap resends; a chatty device must not loop forever
+            for chunk, packet in enumerate(packets[1:]):
+                if not self.send_command(self.CUSTOM_FILE, packet, skipRead=True):
                     raise OSError(errno.ENOTCONN, "{0}: transfer of {1} truncated after {2} chunks".format(self.type, file, chunk))
-            if self._await_mark(self.FILE_DONE_MARK, 8): stored += 1
-            else: self.logger.warning("{0}: {1} was sent but not confirmed".format(self.type, file))
+                self.receive(timeout=0)
+                budget = self._serve_resends(packets, budget, self.CUSTOM_FILE, FILE_RESEND_MARK)
+            self._serve_resend_window(packets, budget, self.CUSTOM_FILE, FILE_RESEND_MARK)
+            stored += 1
         for index in range(len(files), self.CUSTOM_MAX_ITEMS):
             self.send_json(dict(page, Command="Channel/DeleteCustom", CustomId=self.CUSTOM_ID_BASE + number * 1000 + index + 1))
         self.drop_message_buffer()

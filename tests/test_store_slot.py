@@ -6,7 +6,6 @@ import re
 
 import pytest
 
-from custom_components.divoom.devices import divoom as divoom_module
 from custom_components.divoom.devices.aurabox import Aurabox
 from custom_components.divoom.devices.backpack import Backpack
 from custom_components.divoom.devices.divoom import DivoomUnsupportedError
@@ -32,7 +31,7 @@ def _recording_device(monkeypatch, cls=PixooMax):
     calls = []
     monkeypatch.setattr(device, "send_command",
         lambda command, args=None, skipRead=None, timeout=0.2: calls.append((command, list(args or []), skipRead)) or 1)
-    monkeypatch.setattr(divoom_module, "sleep", lambda seconds: None)
+    monkeypatch.setattr(device, "_await_mark", lambda mark, timeout: True)
     return device, calls
 
 
@@ -100,6 +99,7 @@ def _custom_device(monkeypatch, answered=True):
     monkeypatch.setattr(device, "send_command",
         lambda command, args=None, skipRead=None, timeout=0.2: sent.append(("cmd", command, list(args or []))) or 1)
     monkeypatch.setattr(device, "_await_mark", lambda mark, timeout: answered)
+    device.resendwindow = 0
     return device, sent
 
 
@@ -165,6 +165,7 @@ def test_tiivoo2_stores_on_custom_1_only(monkeypatch, tmp_path):
     monkeypatch.setattr(device, "send_json", lambda payload, skipRead=None: sent.append(payload) or 1)
     monkeypatch.setattr(device, "send_command", lambda command, args=None, skipRead=None, timeout=0.2: 1)
     monkeypatch.setattr(device, "_await_mark", lambda mark, timeout: True)
+    device.resendwindow = 0
     gif = solid_gif(str(tmp_path / "a.gif"), 2, size=64)
     assert device.store_slot([gif], number=0) == 1
     assert sent[0]["ClockId"] == 984 and sent[0]["CustomId"] == 900101
@@ -177,6 +178,17 @@ def test_tiivoo2_stores_on_custom_1_only(monkeypatch, tmp_path):
 SLOT_DEVICES = [(PixooMax, 32), (Pixoo, 16), (Backpack, 16), (Ditoo, 16), (DitooMic, 16), (Timoo, 16), (Tivoo, 16), (Timebox, 16)]
 CUSTOM_DEVICES = [MiniToo, Tiivoo2, FlowToo]
 FILE_ID = re.compile(rb'"FileId":"([^"]+)"')
+SEND_MODE = bytes.fromhex("01 09 00 04 bd 55 13 01 1e 00 51 01 02") # as captured from a Backpack
+START_ACK = bytes.fromhex("01 05 00 04 b1 55 0f 01 02")
+
+
+def _slot_device(answer=True):
+    """Answers the 0x8c start like a Backpack: its send mode, then the start ack."""
+    def respond(data):
+        if data[3:5] == b"\x8c\x00": # escaped chunks may arrive split into short pieces
+            return SEND_MODE + (START_ACK if answer else b"")
+        return None
+    return respond
 
 
 def _message(command, args, escape=False, wide=True):
@@ -232,7 +244,7 @@ def _close(device, recorder, peer):
 @pytest.mark.parametrize("escape", [False, True])
 @pytest.mark.parametrize(("cls", "size"), SLOT_DEVICES)
 def test_slot_transfer_on_the_wire(tmp_path, cls, size, escape):
-    device, recorder, peer = make_connected_device(cls, escapePayload=escape)
+    device, recorder, peer = make_connected_device(cls, responder=_slot_device(), escapePayload=escape)
     gif = solid_gif(str(tmp_path / "a.gif"), 20, size=size)
     try:
         device.store_slot([gif], number=2)
@@ -253,9 +265,9 @@ def test_slot_transfer_on_the_wire(tmp_path, cls, size, escape):
 @pytest.mark.parametrize("senddelay", [0, 0.05])
 @pytest.mark.parametrize(("cls", "size"), SLOT_DEVICES)
 def test_slot_transfer_timing(monkeypatch, tmp_path, cls, size, senddelay):
-    """0.2 s after the start packet, then chunks and end packet paced by senddelay alone."""
+    """The chunks follow the start ack at once, every write paced by senddelay alone."""
     clock = FakeClock(monkeypatch)
-    device, recorder, peer = make_connected_device(cls)
+    device, recorder, peer = make_connected_device(cls, responder=_slot_device())
     device.senddelay = senddelay
     stamps = _stamps(recorder, clock)
     try:
@@ -263,16 +275,32 @@ def test_slot_transfer_timing(monkeypatch, tmp_path, cls, size, senddelay):
     finally:
         _close(device, recorder, peer)
 
-    gaps = _gaps(stamps)
     assert len(stamps) >= 5
-    assert gaps[0] == pytest.approx(0.2)
-    assert gaps[1:] == pytest.approx([senddelay] * (len(gaps) - 1))
+    assert _gaps(stamps) == pytest.approx([senddelay] * (len(stamps) - 1))
+
+
+@pytest.mark.parametrize(("cls", "size"), SLOT_DEVICES)
+def test_slot_transfer_goes_on_without_the_start_ack(monkeypatch, tmp_path, caplog, cls, size):
+    """Without the start ack the chunks go out after 1 s anyway."""
+    clock = FakeClock(monkeypatch, wall=True)
+    device, recorder, peer = make_connected_device(cls, responder=_slot_device(answer=False))
+    _idle_moves_clock(monkeypatch, device, clock)
+    stamps = _stamps(recorder, clock)
+    gif = solid_gif(str(tmp_path / "a.gif"), 20, size=size)
+    try:
+        device.store_slot([gif], number=0)
+    finally:
+        _close(device, recorder, peer)
+
+    assert _gaps(stamps)[0] == pytest.approx(1, abs=0.11)
+    assert len(recorder.sent_messages) == -(-len(_animation(device, gif)) // 256) + 2
+    assert "sending anyway" in caplog.text
 
 
 @pytest.mark.parametrize(("cls", "size"), SLOT_DEVICES)
 def test_cut_slot_transfer_raises(monkeypatch, tmp_path, cls, size):
     FakeClock(monkeypatch)
-    device, recorder, peer = make_connected_device(cls)
+    device, recorder, peer = make_connected_device(cls, responder=_slot_device())
     _cut_after(device, recorder, 3)
     try:
         with pytest.raises(OSError, match="truncated after 2 chunks"):
@@ -315,14 +343,17 @@ def _reply(args):
 
 class CustomPage:
     """Plays a device filling a custom page: it asks for the file named by
-    Channel/SetCustom, takes the 0xbe transfer and confirms the last chunk.
-    `silent` maps an item (1-based) to the stage left unanswered: request,
-    start or done."""
+    Channel/SetCustom and takes the 0xbe transfer. `silent` maps an item
+    (1-based) to the stage left unanswered: request or start. `resend` is
+    (after, index): once `after` chunks are in (None: all of them), ask for
+    chunk index again."""
 
-    def __init__(self, silent=None):
+    def __init__(self, silent=None, resend=None):
         self.silent = silent or {}
+        self.resend = resend
         self.item = 0
-        self.left = 0
+        self.total = 0
+        self.seen = 0
 
     def __call__(self, data):
         if data[3] == 0x01 and b'"Channel/SetCustom"' in data:
@@ -331,12 +362,13 @@ class CustomPage:
                 return None
             return _reply([0xBD, 0x55, 0x30] + list(FILE_ID.search(data).group(1)))
         if data[3] == 0xBE and data[4] == 0x00:
-            self.left = -(-int.from_bytes(data[5:9], "little") // 256)
+            self.total = -(-int.from_bytes(data[5:9], "little") // 256)
+            self.seen = 0
             return None if self.silent.get(self.item) == "start" else _reply([0xBE, 0x55, 0x00])
         if data[3] == 0xBE and data[4] == 0x01:
-            self.left -= 1
-            if self.left == 0 and self.silent.get(self.item) != "done":
-                return _reply([0xBD, 0x55, 0x13])
+            self.seen += 1
+            if self.resend and self.seen == (self.resend[0] or self.total):
+                return _reply([0xBE, 0x55, 0x01] + list(self.resend[1].to_bytes(2, "little")))
         return None
 
 
@@ -354,9 +386,9 @@ def _idle_moves_clock(monkeypatch, device, clock):
     monkeypatch.setattr(device, "receive", idle)
 
 
-def _custom_page(monkeypatch, cls, silent=None, wall=True):
+def _custom_page(monkeypatch, cls, silent=None, wall=True, resend=None):
     clock = FakeClock(monkeypatch, wall=wall)
-    device, recorder, peer = make_connected_device(cls, responder=CustomPage(silent))
+    device, recorder, peer = make_connected_device(cls, responder=CustomPage(silent, resend))
     if wall:
         _idle_moves_clock(monkeypatch, device, clock)
     return clock, device, recorder, peer
@@ -414,7 +446,7 @@ def test_custom_page_timing(monkeypatch, tmp_path, cls):
     assert _gaps(stamps) == pytest.approx([0.015] * (len(stamps) - 1))
 
 
-@pytest.mark.parametrize(("stage", "gap", "waited"), [("request", 0, 6), ("start", 1, 4), ("done", -63, 8)])
+@pytest.mark.parametrize(("stage", "gap", "waited"), [("request", 0, 6), ("start", 1, 4)])
 @pytest.mark.parametrize("cls", CUSTOM_DEVICES)
 def test_custom_page_waits_for_each_answer(monkeypatch, tmp_path, cls, stage, gap, waited):
     """How long each unanswered stage is waited for before going on."""
@@ -428,6 +460,19 @@ def test_custom_page_waits_for_each_answer(monkeypatch, tmp_path, cls, stage, ga
     assert _gaps(stamps)[gap] == pytest.approx(waited, abs=0.11)
     assert [_json(message)["CustomId"] for message in recorder.sent_messages[-(cls.CUSTOM_MAX_ITEMS - 1):]] \
         == list(range(900102, 900100 + cls.CUSTOM_MAX_ITEMS + 1))
+
+
+@pytest.mark.parametrize("cls", CUSTOM_DEVICES)
+def test_custom_page_item_is_stored_once_the_resend_window_passes(monkeypatch, tmp_path, cls):
+    """No confirmation is awaited after the last chunk, only resend requests for resendwindow."""
+    clock, device, recorder, peer = _custom_page(monkeypatch, cls)
+    stamps = _stamps(recorder, clock)
+    try:
+        assert device.store_slot([_noise_gif(str(tmp_path / "a.gif"), 3)], number=0) == 1
+    finally:
+        _close(device, recorder, peer)
+
+    assert _gaps(stamps)[-(cls.CUSTOM_MAX_ITEMS - 1)] == pytest.approx(device.resendwindow, abs=0.06)
 
 
 @pytest.mark.parametrize("cls", CUSTOM_DEVICES)
@@ -458,6 +503,22 @@ def test_custom_page_goes_on_after_a_transfer_not_taken(monkeypatch, tmp_path, c
     chunks = [message for message in recorder.sent_messages if message[3] == 0xBE and message[4] == 0x01]
     assert len(starts) == 2
     assert len(chunks) == -(-len(_payload(device, second)) // 256)
+
+
+@pytest.mark.parametrize("after", [2, None])
+@pytest.mark.parametrize("cls", CUSTOM_DEVICES)
+def test_custom_page_resends_a_requested_chunk(monkeypatch, tmp_path, cls, after):
+    """A chunk asked for again goes out once more, mid-stream or after the last chunk."""
+    _, device, recorder, peer = _custom_page(monkeypatch, cls, resend=(after, 1))
+    gif = _noise_gif(str(tmp_path / "a.gif"), 3)
+    try:
+        assert device.store_slot([gif], number=0) == 1
+    finally:
+        _close(device, recorder, peer)
+
+    chunks = [message for message in recorder.sent_messages if message[3] == 0xBE and message[4] == 0x01]
+    assert len(chunks) == -(-len(_payload(device, gif)) // 256) + 1
+    assert chunks.count(chunks[1]) == 2
 
 
 @pytest.mark.parametrize("cls", CUSTOM_DEVICES)

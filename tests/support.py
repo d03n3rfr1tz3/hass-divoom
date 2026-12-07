@@ -254,7 +254,6 @@ class FakeClock:
         self.slept = []
         monkeypatch.setattr(divoom_module.time, "monotonic", lambda: self.now)
         monkeypatch.setattr(divoom_module.time, "sleep", self.sleep)
-        monkeypatch.setattr(divoom_module, "sleep", self.sleep)
         if wall:
             monkeypatch.setattr(divoom_module.time, "time", lambda: self.now)
 

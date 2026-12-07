@@ -1,8 +1,9 @@
 """Provides class Divoom that encapsulates the Divoom Bluetooth communication."""
 
 import datetime, errno, itertools, logging, math, os, re, select, socket, threading, time
-from time import sleep
 from PIL import Image, ImageDraw, ImageFont
+
+from .marks import SLOT_START_MARK
 
 MARQUEE_FONT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fonts", "divoom.ttf")
 TEMPERATURE_PATTERN = re.compile(r"^\s*(-?\d+(?:[.,]\d+)?)?\s*°?\s*([CF])?\s*$", re.IGNORECASE)
@@ -387,6 +388,18 @@ class Divoom:
     def drop_message_buffer(self):
         """Drop all data currently in the message buffer."""
         self.message_buf = []
+
+    def _await_mark(self, mark, timeout):
+        """Wait for mark in the device's answers and drop the buffer up to it."""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            buf = bytes(self.message_buf)
+            at = buf.find(mark)
+            if at >= 0:
+                self.message_buf = list(buf[at + len(mark):])
+                return True
+            self.receive(timeout=0.1)
+        return False
     
     def animation_fits(self, frames):
         """Whether the frames fit the size and chunk index fields of make_framepart."""
@@ -893,8 +906,10 @@ class Divoom:
         if not blob: return 0
 
         size = list(len(blob).to_bytes(4, byteorder='little'))
+        self.drop_message_buffer()
         result = self.send_command("set user gif", [0x00] + size + [number], skipRead=True)
-        sleep(0.2)
+        if not self._await_mark(SLOT_START_MARK, 1):
+            self.logger.warning("{0}: no answer to the slot transfer, sending anyway".format(self.type))
         for index, part in enumerate(self.chunks(blob, self.slotchunksize)):
             result = self.send_command("set user gif", [0x01] + size + list(index.to_bytes(2, byteorder='little')) + part, skipRead=True)
             if not result:
