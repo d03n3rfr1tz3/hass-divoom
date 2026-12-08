@@ -206,6 +206,11 @@ async def test_bluetooth_step_ignores_a_remote_scanner_as_adapter(hass):
         ("Divoom MiniToo-App", "minitoo"),
         ("Divoom Tiivoo 2-Light", "tiivoo2"),
         ("Divoom FlowToo-App", "flowtoo"),
+        ("TimeBox-Evo-light", "timebox"),
+        ("Timebox-Evo-audio", "timebox"),
+        ("TimeBox-mini-light", "timeboxmini"),
+        ("TimeBox-audio", "timeboxmini"),
+        ("TimeBox-light", "timeboxmini"),
     ],
 )
 async def test_zeroconf_step_with_properties_creates_entry(hass, device_name, device_type):

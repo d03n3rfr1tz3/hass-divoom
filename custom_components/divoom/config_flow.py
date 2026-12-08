@@ -50,8 +50,8 @@ DEVICE_TYPES = [
     SelectOptionDict(value="pixoo", label="Pixoo"),
     SelectOptionDict(value="pixoomax", label="Pixoo Max"),
     SelectOptionDict(value="tiivoo2", label="Tiivoo 2"),
-    SelectOptionDict(value="timebox", label="Timebox"),
-    SelectOptionDict(value="timeboxmini", label="Timebox Mini"),
+    SelectOptionDict(value="timebox", label="Timebox Evo"),
+    SelectOptionDict(value="timeboxmini", label="Timebox / Timebox Mini"),
     SelectOptionDict(value="timoo", label="Timoo"),
     SelectOptionDict(value="tivoo", label="Tivoo"),
 ]
@@ -326,10 +326,10 @@ class DivoomBluetoothConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             device_type = "pixoomax"
         elif device_name.startswith("pixoo"):
             device_type = "pixoo"
-        elif device_name.startswith("timeboxmini") or device_name.startswith("timebox-mini") or device_name.startswith("timebox mini"):
-            device_type = "timeboxmini"
-        elif device_name.startswith("timebox"):
+        elif device_name.startswith("timeboxevo") or device_name.startswith("timebox-evo") or device_name.startswith("timebox evo"):
             device_type = "timebox"
+        elif device_name.startswith("timebox"):
+            device_type = "timeboxmini"
         elif device_name.startswith("timoo"):
             device_type = "timoo"
         elif device_name.startswith("tiivoo") or device_name.startswith("divoom-tiivoo") or device_name.startswith("divoom tiivoo"):
