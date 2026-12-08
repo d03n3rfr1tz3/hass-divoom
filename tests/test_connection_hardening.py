@@ -626,6 +626,34 @@ def test_reconnect_treats_a_timeout_as_a_failure(monkeypatch, host):
 # --- the ping window ---
 
 
+@pytest.mark.parametrize("reply", [b"\x69", 7], ids=["still-connecting", "write-count-only"])
+def test_proxy_reconnect_fails_without_a_device_reply(monkeypatch, reply):
+    clock = FakeClock(monkeypatch)
+    device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66")
+    _hands_out(monkeypatch, FakeSocket())
+    monkeypatch.setattr(device, "send_ping", lambda timeout: reply)
+
+    try:
+        assert device.reconnect() is False
+        assert device.socket_errno == errno.ETIMEDOUT
+        assert clock.now < 160  # Includes four handshake windows and reconnect backoff.
+    finally:
+        device.disconnect()
+
+
+def test_proxy_reconnect_waits_past_three_busy_pings(monkeypatch):
+    FakeClock(monkeypatch)
+    replies = iter([b"\x69"] * 5 + [DEVICE_REPLY])
+    clients, peers = _proxy_connections(monkeypatch, lambda data: next(replies) if data.endswith(b"\x02") else None)
+    device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66", port=1)
+    try:
+        assert device.reconnect() is True
+        assert len(clients[0].sent_messages) == 7  # One handshake and six pings.
+    finally:
+        device.disconnect()
+        peers[0].close()
+
+
 def test_send_ping_skips_stale_replies_via_proxy():
     """Replies to earlier commands still waiting in the socket are skipped, so
     the ping sees the proxy's 0x96."""
