@@ -130,6 +130,8 @@ class Divoom:
             logger = logging.getLogger(self.type)
         self.logger = logger
 
+    # --- internals -------------------------------------------------------
+
     def unsupported(self, feature):
         """Refuse a feature this device does not have"""
         self.logger.warning("{0}: this device does not support {1}.".format(self.type, feature))
@@ -173,6 +175,8 @@ class Divoom:
         if number != None: number = float(number.replace(',', '.'))
         if unit != None: unit = 1 if unit.upper() == "F" else 0
         return number, unit
+
+    # --- connection ------------------------------------------------------
 
     def connect(self, timeout=10):
         """Open a connection to the Divoom device."""
@@ -275,24 +279,6 @@ class Divoom:
             self.socket.close()
             self.socket = None
 
-    def _wait_for_proxy_link(self, timeout):
-        """A gateway can accept writes before it has a Bluetooth connection."""
-        deadline = time.monotonic() + timeout
-        while timeout > 0:
-            reply = self.send_ping(timeout)
-            if self.socket_errno:
-                return
-            if not isinstance(reply, bytes):
-                break  # no reply, only the local write count
-            if reply[-1:] == b"\x96":
-                self.socket_errno = 696  # the proxy has no Bluetooth link
-                return
-            if reply[-1:] != b"\x69":
-                return  # a device reply
-            time.sleep(min(0.5, max(0, deadline - time.monotonic())))
-            timeout = deadline - time.monotonic()
-        self.socket_errno = errno.ETIMEDOUT
-
     def reconnect(self, skipPing=None):
         """Reconnects the connection to the Divoom device, if needed. Returns False after giving up."""
 
@@ -309,7 +295,7 @@ class Divoom:
                     if self.host == None:
                         self.send_ping(0.2)
                     else:
-                        self._wait_for_proxy_link(10 if fresh else 2)
+                        self._await_proxy_link(10 if fresh else 2)
             except socket.error as error:
                 self.socket_errno = error.errno or errno.ETIMEDOUT
 
@@ -325,19 +311,7 @@ class Divoom:
             self.disconnect()
             time.sleep(1 * retries)
 
-    def receive(self, num_bytes=1024, timeout=0.2):
-        """Receive n bytes of data from the Divoom device and put it in the input buffer. Returns the number of bytes received."""
-        if (self.socket == None): return 0
-
-        ready = select.select([self.socket], [], [], timeout)
-        if ready[0]:
-            try:
-                data = self.socket.recv(num_bytes)
-                self.message_buf += data
-                return len(data)
-            except socket.error as error:
-                self.socket_errno = error.errno
-        return 0
+    # --- sending ---------------------------------------------------------
 
     def send_raw(self, data, skipRead=None, timeout=0.2):
         """Send a raw command to the Divoom device, data[0] being the command and the rest its arguments."""
@@ -397,9 +371,35 @@ class Divoom:
     
         return result
 
+    # --- receiving -------------------------------------------------------
+
+    def receive(self, num_bytes=1024, timeout=0.2):
+        """Receive n bytes of data from the Divoom device and put it in the input buffer. Returns the number of bytes received."""
+        if (self.socket == None): return 0
+
+        ready = select.select([self.socket], [], [], timeout)
+        if ready[0]:
+            try:
+                data = self.socket.recv(num_bytes)
+                self.message_buf += data
+                return len(data)
+            except socket.error as error:
+                self.socket_errno = error.errno
+        return 0
+
     def drop_message_buffer(self):
         """Drop all data currently in the message buffer."""
         self.message_buf = []
+
+    def clear_input_buffer(self, timeout=0.2):
+        """Read all input from Divoom device and remove from buffer. """
+        while self.receive(timeout=timeout) > 0:
+            self.drop_message_buffer()
+
+    def clear_input_buffer_quick(self):
+        """Quickly read most input from Divoom device and remove from buffer. """
+        while self.receive(512) == 512:
+            self.drop_message_buffer()
 
     def _await_mark(self, mark, timeout):
         """Wait for mark in the device's answers and drop the buffer up to it."""
@@ -412,7 +412,27 @@ class Divoom:
                 return True
             self.receive(timeout=0.1)
         return False
+
+    def _await_proxy_link(self, timeout):
+        """A gateway can accept writes before it has a Bluetooth connection."""
+        deadline = time.monotonic() + timeout
+        while timeout > 0:
+            reply = self.send_ping(timeout)
+            if self.socket_errno:
+                return
+            if not isinstance(reply, bytes):
+                break  # no reply, only the local write count
+            if reply[-1:] == b"\x96":
+                self.socket_errno = 696  # the proxy has no Bluetooth link
+                return
+            if reply[-1:] != b"\x69":
+                return  # a device reply
+            time.sleep(min(0.5, max(0, deadline - time.monotonic())))
+            timeout = deadline - time.monotonic()
+        self.socket_errno = errno.ETIMEDOUT
     
+    # --- encoding --------------------------------------------------------
+
     def animation_fits(self, frames):
         """Whether the frames fit the size and chunk index fields of make_framepart."""
         size = sum(pair[1] for pair in frames)
@@ -707,6 +727,8 @@ class Divoom:
             result.append(acc & 0xff)
 
         return list(result)
+
+    # --- features --------------------------------------------------------
 
     def send_ping(self, timeout=0.2):
         """Send a ping (actually it's requesting current view) to the Divoom device to check connectivity"""
@@ -1239,14 +1261,4 @@ class Divoom:
         if unit != None:
             self.send_command("set temp type", [0x01 if unit == 1 else 0x00])
         return result
-
-    def clear_input_buffer(self, timeout=0.2):
-        """Read all input from Divoom device and remove from buffer. """
-        while self.receive(timeout=timeout) > 0:
-            self.drop_message_buffer()
-
-    def clear_input_buffer_quick(self):
-        """Quickly read most input from Divoom device and remove from buffer. """
-        while self.receive(512) == 512:
-            self.drop_message_buffer()
 

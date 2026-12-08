@@ -38,17 +38,6 @@ class Divoom128(Divoom):
 
     # --- internals -------------------------------------------------------
 
-    def _await_request(self, timeout=2.0):
-        """Wait for the device to ask for the animation after the start packet.
-        Chunks streamed before it asks are dropped."""
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            self.receive()
-            if self._take_request() is not None:
-                return True # keep the rest of the buffer for _serve_resends
-        self.drop_message_buffer()
-        return False
-
     def _build_packets(self, payload):
         """Command bodies for a media payload: start packet, then chunk packets."""
         total = len(payload).to_bytes(4, "little")
@@ -148,26 +137,16 @@ class Divoom128(Divoom):
         self.drop_message_buffer()
         return result
 
-    def _serve_resend_window(self, packets, budget, command="set gif", mark=REQUEST_MARK):
-        """Keep answering resend requests for resendwindow seconds after the last chunk."""
-        deadline = time.time() + self.resendwindow
-        while budget > 0 and time.time() < deadline:
-            if self.receive(timeout=0.05) > 0:
-                budget = self._serve_resends(packets, budget, command, mark)
-
-    def _serve_resends(self, packets, budget, command="set gif", mark=REQUEST_MARK):
-        """Answer pending resend requests, returning the remaining budget. The
-        device counts chunk packets only, so its index i is our packets[1 + i]."""
-        while budget > 0:
-            request = self._take_request(mark)
-            if request is None: break
-            flag, index = request
-            if flag == 0x01 and 0 <= index < len(packets) - 1:
-                self.logger.debug("{0}: resending chunk {1}".format(self.type, index))
-                self.send_command(command, packets[1 + index], skipRead=True)
-                budget -= 1
-            # flag 0 mid-stream, or an index we never sent: nothing to do
-        return budget
+    def _await_request(self, timeout=2.0):
+        """Wait for the device to ask for the animation after the start packet.
+        Chunks streamed before it asks are dropped."""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            self.receive()
+            if self._take_request() is not None:
+                return True # keep the rest of the buffer for _serve_resends
+        self.drop_message_buffer()
+        return False
 
     def _take_request(self, mark=REQUEST_MARK):
         """Pop the next request out of the input buffer as (flag, index).
@@ -185,6 +164,27 @@ class Divoom128(Divoom):
         if len(buf) < at + 6: return None # index not fully arrived yet
         self.message_buf = list(buf[at + 6:])
         return flag, int.from_bytes(buf[at + 4:at + 6], "little")
+
+    def _serve_resends(self, packets, budget, command="set gif", mark=REQUEST_MARK):
+        """Answer pending resend requests, returning the remaining budget. The
+        device counts chunk packets only, so its index i is our packets[1 + i]."""
+        while budget > 0:
+            request = self._take_request(mark)
+            if request is None: break
+            flag, index = request
+            if flag == 0x01 and 0 <= index < len(packets) - 1:
+                self.logger.debug("{0}: resending chunk {1}".format(self.type, index))
+                self.send_command(command, packets[1 + index], skipRead=True)
+                budget -= 1
+            # flag 0 mid-stream, or an index we never sent: nothing to do
+        return budget
+
+    def _serve_resend_window(self, packets, budget, command="set gif", mark=REQUEST_MARK):
+        """Keep answering resend requests for resendwindow seconds after the last chunk."""
+        deadline = time.time() + self.resendwindow
+        while budget > 0 and time.time() < deadline:
+            if self.receive(timeout=0.05) > 0:
+                budget = self._serve_resends(packets, budget, command, mark)
 
     def send_json(self, payload, skipRead=None):
         """Send a JSON request over SPP, the way the app mirrors its cloud calls"""
