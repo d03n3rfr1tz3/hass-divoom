@@ -275,6 +275,24 @@ class Divoom:
             self.socket.close()
             self.socket = None
 
+    def _wait_for_proxy_link(self, timeout):
+        """A gateway can accept writes before it has a Bluetooth connection."""
+        deadline = time.monotonic() + timeout
+        while timeout > 0:
+            reply = self.send_ping(timeout)
+            if self.socket_errno:
+                return
+            if isinstance(reply, bytes) and reply.startswith(b"\x01"):
+                return  # Start of a device frame, independent of the model's view payload.
+            if reply == b"\x96":
+                self.socket_errno = 696  # The proxy has no Bluetooth link.
+                return
+            if reply != b"\x69":
+                break  # Includes a local write count when no reply arrived.
+            time.sleep(min(0.5, max(0, deadline - time.monotonic())))
+            timeout = deadline - time.monotonic()
+        self.socket_errno = errno.ETIMEDOUT
+
     def reconnect(self, skipPing=None):
         """Reconnects the connection to the Divoom device, if needed. Returns False after giving up."""
 
@@ -287,17 +305,11 @@ class Divoom:
                     self.connect(10 if retries == 0 else 3)
                     if (self.host != None): time.sleep(0.5)
 
-                if skipPing != True:
-                    timeout = 0.2 if self.host == None else 10 if fresh else 2
-                    ping = self.send_ping(timeout)
-                    if (self.host != None and not isinstance(ping, int) and list(ping)[-1] == 0x69):
-                        time.sleep(0.5)
-                        ping = self.send_ping(timeout)
-                    if (self.host != None and not isinstance(ping, int) and list(ping)[-1] == 0x69):
-                        time.sleep(1)
-                        ping = self.send_ping(timeout)
-                    if (self.host != None and not isinstance(ping, int) and list(ping)[-1] == 0x96):
-                        self.socket_errno = 696
+                if skipPing != True and not self.socket_errno:
+                    if self.host == None:
+                        self.send_ping(0.2)
+                    else:
+                        self._wait_for_proxy_link(10 if fresh else 2)
             except socket.error as error:
                 self.socket_errno = error.errno or errno.ETIMEDOUT
 
