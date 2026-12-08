@@ -654,6 +654,34 @@ def test_proxy_reconnect_waits_past_three_busy_pings(monkeypatch):
         peers[0].close()
 
 
+def test_proxy_reconnect_accepts_a_late_busy_byte_before_the_device_reply(monkeypatch):
+    FakeClock(monkeypatch)
+    clients, peers = _proxy_connections(monkeypatch, _answer_pings_with(b"\x69" + DEVICE_REPLY))
+    device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66", port=1)
+    try:
+        assert device.reconnect() is True
+        assert len(clients[0].sent_messages) == 2  # One handshake and one ping.
+    finally:
+        device.disconnect()
+        peers[0].close()
+
+
+@pytest.mark.parametrize(("cls", "ping"), [
+    (Pixoo, [0x46]),
+    (Aurabox, [0x42]),
+    (MiniToo, [0xbd, 0x2b, 0x00]),
+], ids=["get-view", "aurabox-alarm", "divoom128-device-info"])
+def test_send_ping_uses_a_command_the_device_answers(cls, ping):
+    device, recorder, server_sock = make_connected_device(cls)
+    try:
+        device.send_ping(0)
+    finally:
+        device.disconnect()
+        server_sock.close()
+
+    assert recorder.sent_messages == [bytes(device.make_message([len(ping) + 2, 0x00] + ping))]
+
+
 def test_send_ping_skips_stale_replies_via_proxy():
     """Replies to earlier commands still waiting in the socket are skipped, so
     the ping sees the proxy's 0x96."""

@@ -282,13 +282,13 @@ class Divoom:
             reply = self.send_ping(timeout)
             if self.socket_errno:
                 return
-            if isinstance(reply, bytes) and reply.startswith(b"\x01"):
-                return  # Start of a device frame, independent of the model's view payload.
-            if reply == b"\x96":
-                self.socket_errno = 696  # The proxy has no Bluetooth link.
+            if not isinstance(reply, bytes):
+                break  # no reply, only the local write count
+            if reply[-1:] == b"\x96":
+                self.socket_errno = 696  # the proxy has no Bluetooth link
                 return
-            if reply != b"\x69":
-                break  # Includes a local write count when no reply arrived.
+            if reply[-1:] != b"\x69":
+                return  # a device reply
             time.sleep(min(0.5, max(0, deadline - time.monotonic())))
             timeout = deadline - time.monotonic()
         self.socket_errno = errno.ETIMEDOUT
