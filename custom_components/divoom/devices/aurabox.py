@@ -27,10 +27,8 @@ class Aurabox(Divoom):
         if escapePayload == None: escapePayload = True
         Divoom.__init__(self, adapter, host, mac, port, escapePayload, logger)
 
-    def send_ping(self, timeout=0.2):
-        """Send a ping (actually it's requesting the alarm) to check connectivity"""
-        if self.host != None: self.clear_input_buffer(0)
-        return self.send_command(0x42, [], skipRead=False, timeout=timeout)
+    ping_request = (0x42,)  # get alarm info
+    ping_reply = b"\x04\x42"
 
     def get_color(self, color):
         if color[0] <= 127: color[0] =   0

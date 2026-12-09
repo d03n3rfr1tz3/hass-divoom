@@ -118,6 +118,7 @@ class Divoom:
         self.socket = None
         self.socket_errno = 0
         self.message_buf = []
+        self._proxy_tail = b""
         self.lock = threading.RLock()
 
         self.adapter = adapter if adapter else None
@@ -278,6 +279,7 @@ class Divoom:
         finally:
             self.socket.close()
             self.socket = None
+            self._proxy_tail = b""
 
     def reconnect(self, skipPing=None):
         """Reconnects the connection to the Divoom device, if needed. Returns False after giving up."""
@@ -362,7 +364,7 @@ class Divoom:
             ready = select.select([self.socket], [], [], timeout)
             if ready[0]:
                 try:
-                    response = self.socket.recv(1024)
+                    response = self._recv(1024)
                 except socket.error as error:
                     self.socket_errno = error.errno
                     raise
@@ -373,6 +375,17 @@ class Divoom:
 
     # --- receiving -------------------------------------------------------
 
+    def _recv(self, size):
+        data = self.socket.recv(size)
+        if self.host:
+            # A normal command (including a debug read) can consume half a
+            # record. Remember only that prefix for the next pre-ping drain.
+            try:
+                _, self._proxy_tail = self._proxy_records(self._proxy_tail + data)
+            except OSError:
+                self._proxy_tail = b""
+        return data
+
     def receive(self, num_bytes=1024, timeout=0.2):
         """Receive n bytes of data from the Divoom device and put it in the input buffer. Returns the number of bytes received."""
         if (self.socket == None): return 0
@@ -380,7 +393,7 @@ class Divoom:
         ready = select.select([self.socket], [], [], timeout)
         if ready[0]:
             try:
-                data = self.socket.recv(num_bytes)
+                data = self._recv(num_bytes)
                 self.message_buf += data
                 return len(data)
             except socket.error as error:
@@ -413,6 +426,75 @@ class Divoom:
             self.receive(timeout=0.1)
         return False
 
+    def _proxy_ping_record(self, data):
+        """Return (wire size, link status); size zero means the record is incomplete."""
+        kind = data[0]
+        if kind in (0x69, 0x96):
+            return 1, kind
+        if kind == 0x00:  # discovery: MAC, name length, name
+            if len(data) < 8 or len(data) < 8 + data[7]:
+                return 0, None
+            return 8 + data[7], None
+        if kind != 0x01:
+            raise OSError(errno.EPROTO, "Unknown proxy record")
+
+        if self.escapePayload:
+            end = data.find(b"\x02", 1)
+            if end < 0:
+                # Even fully escaped, the 16-bit body plus checksum is bounded.
+                if len(data) > 1 + 2 * (0xffff + 2):
+                    raise OSError(errno.EPROTO, "Oversized Divoom reply frame")
+                return 0, None
+            body = re.sub(rb"\x03([\x04-\x06])", lambda m: bytes([m[1][0] - 3]), data[1:end])
+            size = end + 1
+        else:
+            if len(data) < 3:
+                return 0, None
+            size = int.from_bytes(data[1:3], "little") + 4
+            if len(data) < size:
+                return 0, None
+            body = data[1:size - 1]
+
+        payload = body[:-2]
+        if (len(payload) < 3 or int.from_bytes(payload[:2], "little") != len(payload)
+                or data[size - 1] != 0x02):
+            raise OSError(errno.EPROTO, "Invalid Divoom reply frame")
+        if (sum(payload) & 0xffff) != int.from_bytes(body[-2:], "little"):
+            return size, None
+        return size, 0x01 if payload.startswith(self.ping_reply, 2) else None
+
+    def _proxy_records(self, data):
+        """Return the last link status and any unfinished wire record."""
+        status = None
+        while data:
+            size, record_status = self._proxy_ping_record(data)
+            if not size:
+                break
+            if record_status is not None:
+                status = record_status
+            data = data[size:]
+        return status, data
+
+    def _proxy_ping_status(self, reply, deadline, *, drain=False):
+        status = None
+        while True:
+            last, reply = self._proxy_records(reply)
+            self._proxy_tail = reply
+            if last is not None:
+                status = last
+            remaining = 0 if deadline is None else deadline - time.monotonic()
+            # At a record boundary, consume any already queued status (e.g. a
+            # disconnect) before returning. Only block if we need more bytes.
+            wait = 0 if not reply and (drain or status is not None) else remaining
+            if remaining < 0 or not select.select([self.socket], [], [], wait)[0]:
+                if drain and reply:
+                    raise TimeoutError(errno.ETIMEDOUT, "Incomplete stale proxy record")
+                return None if reply else status
+            chunk = self.socket.recv(1024)
+            if not chunk:
+                raise ConnectionResetError(errno.ECONNRESET, "Proxy closed the connection")
+            reply += chunk
+
     def _await_proxy_link(self, timeout):
         """A gateway can accept writes before it has a Bluetooth connection."""
         deadline = time.monotonic() + timeout
@@ -422,11 +504,14 @@ class Divoom:
                 return
             if not isinstance(reply, bytes):
                 break  # no reply, only the local write count
-            if reply[-1:] == b"\x96":
+            status = self._proxy_ping_status(reply, deadline)
+            if status == 0x96:
                 self.socket_errno = 696  # the proxy has no Bluetooth link
                 return
-            if reply[-1:] != b"\x69":
-                return  # a device reply
+            if status == 0x01:
+                return
+            if status != 0x69:
+                break
             time.sleep(min(0.5, max(0, deadline - time.monotonic())))
             timeout = deadline - time.monotonic()
         self.socket_errno = errno.ETIMEDOUT
@@ -730,10 +815,18 @@ class Divoom:
 
     # --- features --------------------------------------------------------
 
+    ping_request = (0x46,)  # get view
+    ping_reply = b"\x04\x46"
+
     def send_ping(self, timeout=0.2):
-        """Send a ping (actually it's requesting current view) to the Divoom device to check connectivity"""
-        if self.host != None: self.clear_input_buffer(0)
-        return self.send_command("get view", [], skipRead=False, timeout=timeout)
+        """Send a query the device family answers to check connectivity."""
+        if self.host and self.socket and (self._proxy_tail or select.select([self.socket], [], [], 0)[0]):
+            # Drain whole records: discarding half a discovery announcement
+            # would leave the next read starting in the middle of its name.
+            deadline = time.monotonic() + timeout
+            self._proxy_ping_status(self._proxy_tail, deadline if timeout else None, drain=True)
+            timeout = max(0, deadline - time.monotonic())
+        return self.send_command(self.ping_request[0], self.ping_request[1:], skipRead=False, timeout=timeout)
     
     def send_on(self):
         """Sets the display on of the Divoom device"""
