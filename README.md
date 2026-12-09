@@ -108,7 +108,7 @@ some placeholders above.
 
 * `HCI_DEVICE`: The id of your Bluetooth controller. Typically just `hci0`, especially if you are using integrated Raspberry Pi Bluetooth.
 * `DIVOOM_DEVICE_MAC`: The MAC address of your Divoom device. You can either get it via the Divoom App or by scanning for it.
-* `DIVOOM_DEVICE_PORT`: The port of your Divoom device. Typically it's just `1`, but on some audio-supported devices, like the Timoo, Tivoo or Ditoo it might be `2`. Timebox Mini is also a special case with its `port: 4`.
+* `DIVOOM_DEVICE_PORT`: The port of your Divoom device. Typically it's just `1`, but on some audio-supported devices, like the Timoo, Tivoo or Ditoo it might be `2`. Timebox and Timebox Mini are also a special case with their `port: 4`.
 
 ## Installation
 First we need to install the component. That can be done in two ways: Easy or Manual
@@ -185,6 +185,7 @@ notify:
 * `port` (Optional): The Bluetooth channel for the Divoom device. Typically 1, but might be 2 for some devices with audio features.
 * `device_type`: The concrete type of your Divoom device. \
   Currently `aurabox`, `backpack`, `ditoo`, `ditoomic`, `flowtoo`, `minitoo`, `pixoo`, `pixoomax`, `tiivoo2`, `timebox`, `timeboxmini`, `timoo` and `tivoo` are supported.
+  `timebox` is the Timebox Evo, while the classic Timebox uses `timeboxmini`.
   If you have a different device, you might try one that's most similar to yours.
 * `media_directory` (Required): A directory, relative to the configuration dir, containing image
   files in GIF format. The component will use these to display static or animated images on the device.
@@ -286,7 +287,7 @@ data:
 ```
 
 #### MODE clock
-Shows the clock channel. Be aware, that this mode is very limited on older devices like Aurabox or Timebox Mini.
+Shows the clock channel. Be aware, that this mode is very limited on older devices like Aurabox, Timebox or Timebox Mini.
 
 | Parameter    | Required | Description |
 | ---          | :---:    | --- |
@@ -650,7 +651,7 @@ data:
 ```
 
 #### MODE store
-Stores images in a slot of the device, which keeps them across power cuts. The images are joined into one animation in the given order. Show the slot afterwards with [MODE design](#mode-design) and the same number. The devices have three slots each (`0`-`2`, the Custom 1-3 of the Divoom app), only the Aurabox and Timebox Mini don't support it. Storing takes about a second per image, showing the slot is only two short commands.
+Stores images in a slot of the device, which keeps them across power cuts. The images are joined into one animation in the given order. Show the slot afterwards with [MODE design](#mode-design) and the same number. The devices have three slots each (`0`-`2`, the Custom 1-3 of the Divoom app), only the Aurabox, Timebox and Timebox Mini don't support it. Storing takes about a second per image, showing the slot is only two short commands.
 
 The MiniToo, Tiivoo 2 and FlowToo store on a custom page of the Divoom app instead: each image becomes its own item, and the device plays the items in turn. `number` is the page, `0` for Custom 1 and `1` for Custom 2 (not on the Tiivoo 2). Storing again replaces the items in place and removes any left over. Show the page with [MODE clock](#mode-clock) and `clock_id` `984` (Custom 1) or `986` (Custom 2).
 
@@ -671,7 +672,7 @@ data:
 ```
 
 #### MODE temperature
-Shows the temperature channel. Be aware, that this mode is only supported by the Aurabox and the Timebox Mini.
+Shows the temperature channel. Be aware, that this mode is only supported by the Aurabox, the Timebox and the Timebox Mini.
 
 | Parameter | Required | Description |
 | ---       | :---:    | --- |
@@ -689,7 +690,7 @@ data:
 #### MODE text
 Shows scrolling text, up to 255 characters. It comes in two variants:
 
-* **Marquee:** The Pixoo, Pixoo Max, Backpack, Ditoo, Ditoo Mic, Timoo, Tivoo and Timebox scroll the text on their own, like the LED editor of the phone app. The text keeps scrolling however long it is, over a background color or a background file.
+* **Marquee:** The Pixoo, Pixoo Max, Backpack, Ditoo, Ditoo Mic, Timoo, Tivoo and Timebox Evo scroll the text on their own, like the LED editor of the phone app. The text keeps scrolling however long it is, over a background color or a background file.
 * **Classic:** The integration renders the text into an animation, with your choice of font, size and colors, on every device. Font can be any TrueType or OpenType font installed on the system or placed into the `fonts`-folder. The following fonts are included: `arcade.ttf`, `arial.ttf`, `divoom.ttf`, `impact.ttf` and `pixelpowerline.ttf`. Be aware, that a longer text or wide font might not fit into the device's frame limit and then scrolls in bigger steps. The MiniToo, Tiivoo 2 and FlowToo show text as a still image instead, and scroll it vertically if it does not fit the screen.
 
 The devices with marquee use it, unless one of the classic parameters `font` or `size` is given. All other devices always show the classic text. To keep the classic text on a device with marquee, set `size` to the screen size of the device, which is its default anyway.
@@ -866,8 +867,8 @@ Examples for MiniToo: [devices/minitoo.txt](https://github.com/d03n3rfr1tz3/hass
 Examples for Pixoo: [devices/pixoo.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/pixoo.txt) \
 Examples for Pixoo Max: [devices/pixoomax.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/pixoomax.txt) \
 Examples for Tiivoo 2: [devices/tiivoo2.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/tiivoo2.txt) \
-Examples for Timebox: [devices/timebox.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/timebox.txt) \
-Examples for Timebox Mini: [devices/timeboxmini.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/timeboxmini.txt) \
+Examples for Timebox Evo: [devices/timebox.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/timebox.txt) \
+Examples for Timebox and Timebox Mini: [devices/timeboxmini.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/timeboxmini.txt) \
 Examples for Timoo: [devices/timoo.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/timoo.txt) \
 Examples for Tivoo: [devices/tivoo.txt](https://github.com/d03n3rfr1tz3/hass-divoom/blob/main/custom_components/divoom/devices/tivoo.txt) 
 
@@ -877,7 +878,7 @@ Make sure, that you at least paired your Home Assistant device once to your Divo
 Also make sure, that your Phone is not currently connected to your Divoom device, because some don't allow that many connections.
 
 If it seems to connect, but loses connection the moment you use any mode, you might have chosen the wrong port. Try `Auto` first. If you set a
-fixed port: On Pixoo and other non-audio devices, it's typically `port: 1`. But on audio devices, like the Timoo, Tivoo or Ditoo, it might be `port: 2`. Timebox Mini is also a special case with its `port: 4`.
+fixed port: On Pixoo and other non-audio devices, it's typically `port: 1`. But on audio devices, like the Timoo, Tivoo or Ditoo, it might be `port: 2`. Timebox and Timebox Mini are also a special case with their `port: 4`.
 
 ### GIF does not work
 
