@@ -1,5 +1,9 @@
 clock:
   fields:
+    disconnect_after: &disconnect_after
+      advanced: true
+      selector:
+        boolean:
     device:
       required: true
       example: divoom_ditoo
@@ -53,6 +57,7 @@ clock:
 
 light:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -81,6 +86,7 @@ light:
 
 "on":
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -89,6 +95,7 @@ light:
 
 "off":
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -97,6 +104,7 @@ light:
 
 brightness:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -114,6 +122,7 @@ brightness:
 
 image:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -135,6 +144,7 @@ image:
 
 text:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -192,6 +202,7 @@ text:
 
 design:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -208,6 +219,7 @@ design:
 
 effects:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -224,6 +236,7 @@ effects:
 
 visualization:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -248,6 +261,7 @@ visualization:
 
 signal:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -264,6 +278,7 @@ signal:
 
 alarm:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -328,6 +343,7 @@ alarm:
 
 countdown:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -345,6 +361,7 @@ countdown:
 
 timer:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -358,6 +375,7 @@ timer:
 
 memorial:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -381,6 +399,7 @@ memorial:
 
 scoreboard:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -403,6 +422,7 @@ scoreboard:
 
 noise:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -416,6 +436,7 @@ noise:
 
 sleep:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -540,6 +561,7 @@ sleep:
 
 datetime:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -552,6 +574,7 @@ datetime:
 
 equalizer:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -580,6 +603,7 @@ equalizer:
 
 volume:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -597,6 +621,7 @@ volume:
 
 playstate:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -616,6 +641,7 @@ playstate:
 
 radio:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -645,6 +671,7 @@ radio:
 
 lyrics:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -670,6 +697,7 @@ lyrics:
 
 keyboard:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -688,6 +716,7 @@ keyboard:
 
 game:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -703,6 +732,7 @@ game:
 
 gamecontrol:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -724,6 +754,7 @@ gamecontrol:
 
 weather:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -768,6 +799,7 @@ weather:
 
 temperature:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -788,6 +820,7 @@ temperature:
 
 store:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_pixoo_max
@@ -818,6 +851,7 @@ store:
 
 raw:
   fields:
+    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo

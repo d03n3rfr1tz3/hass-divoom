@@ -371,6 +371,12 @@ data:
 #### MODE disconnect
 Explicitly disconnects from your configured Divoom device. Might be useful, if you cannot connect with your Phone or other devices. Typically this component leaves the connection open to your Divoom device.
 
+To release the device after an action, set `disconnect_after: true` in its `data`.
+For a sequence (e.g. power on, set brightness, send an image), set it only on the last action.
+Once that action starts, it releases the connection even if the transfer fails. Omit the option
+for text with a streamed animated background and when adjusting brightness while that stream
+is active: it needs the connection to keep running.
+
 ```yaml
 action: divoom.disconnect
 data:

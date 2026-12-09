@@ -171,6 +171,10 @@
       "name": "Uhr",
       "description": "Zeigt den Uhr-Kanal auf einem Divoom-Gerät an. Auf älteren Geräten wie der Aurabox oder der Timebox Mini ist dieser Modus stark eingeschränkt.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -223,6 +227,10 @@
       "name": "Licht",
       "description": "Zeigt den Licht-Kanal auf einem Divoom-Gerät an. Auf der Aurabox ist dieser Modus stark eingeschränkt, weil sie nur 8 Farben unterstützt.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -245,6 +253,10 @@
       "name": "Einschalten",
       "description": "Schaltet die Anzeige ein, indem die Pixel auf Schwarz, die Helligkeit auf 100 und ein spezielles Power-Flag auf 1 gesetzt werden. Da die Pixel schwarz bleiben und es keinen automatischen Weg zurück zum zuvor angezeigten Modus gibt, sollte anschließend eine weitere Aktion wie „Uhr“ gesendet werden.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -255,6 +267,10 @@
       "name": "Ausschalten",
       "description": "Schaltet die Anzeige aus, indem die Pixel auf Schwarz, die Helligkeit auf 0 und ein spezielles Power-Flag auf 0 gesetzt werden.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -265,6 +281,10 @@
       "name": "Helligkeit",
       "description": "Stellt die Helligkeit eines Divoom-Geräts ein.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -279,6 +299,10 @@
       "name": "Bild",
       "description": "Zeigt ein statisches oder animiertes Bild auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -297,6 +321,10 @@
       "name": "Text",
       "description": "Zeigt einen Lauftext auf einem Divoom-Gerät an. Alle Geräte außer Aurabox, Timebox Mini, MiniToo, Tiivoo 2 und FlowToo lassen den Text selbst laufen, bis zu 255 Zeichen, vor einer Hintergrundfarbe oder einer Hintergrunddatei. Die Felder des klassischen Texts rendern ihn stattdessen als Animation, wobei ein längerer Text oder eine breite Schriftart möglicherweise nicht in die Beschränkung von ca. 60 Frames passt.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -349,6 +377,10 @@
       "name": "Design",
       "description": "Zeigt den Design-Kanal auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -363,6 +395,10 @@
       "name": "Effekte",
       "description": "Zeigt den Effekt-Kanal auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -377,6 +413,10 @@
       "name": "Visualisierung",
       "description": "Zeigt den Visualisierungs-Kanal auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -399,6 +439,10 @@
       "name": "Signal",
       "description": "Zeigt den Signal-Kanal auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -413,6 +457,10 @@
       "name": "Wecker",
       "description": "Stellt einen Wecker auf einem Divoom-Gerät. Möglicherweise musst du ausprobieren, welche Optionen dein Divoom-Gerät unterstützt und was sie tatsächlich bewirken. Nicht unterstützte Werte werden ignoriert oder, wenn möglich, direkt auf null gesetzt, um seltsames Verhalten zu vermeiden.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -451,6 +499,10 @@
       "name": "Countdown",
       "description": "Zeigt das Countdown-Werkzeug auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -469,6 +521,10 @@
       "name": "Stoppuhr",
       "description": "Zeigt das Stoppuhr-Werkzeug auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -483,6 +539,10 @@
       "name": "Gedenktag",
       "description": "Setzt einen Gedenktag (Erinnerung) auf einem Divoom-Gerät.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -505,6 +565,10 @@
       "name": "Anzeigetafel",
       "description": "Zeigt den Anzeigetafel-Kanal bzw. das Anzeigetafel-Werkzeug auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -523,6 +587,10 @@
       "name": "Lärmpegel",
       "description": "Zeigt den Lärmpegelmesser auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -537,6 +605,10 @@
       "name": "Schlafmodus",
       "description": "Zeigt den Schlafmodus auf einem Divoom-Gerät an, der beruhigende Klänge abspielt, optional mit Timer und Licht.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -613,6 +685,10 @@
       "name": "Datum und Uhrzeit",
       "description": "Stellt Datum und Uhrzeit eines Divoom-Geräts ein.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -627,6 +703,10 @@
       "name": "Equalizer",
       "description": "Startet den Musik-Equalizer auf einem Divoom-Gerät.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -653,6 +733,10 @@
       "name": "Lautstärke",
       "description": "Stellt die Lautstärke eines Divoom-Geräts ein. Wird nur von Divoom-Geräten mit Audiofunktionen unterstützt.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -667,6 +751,10 @@
       "name": "Wiedergabestatus",
       "description": "Steuert die aktuell gespielte Musik auf einem Divoom-Gerät. Wird nur von Divoom-Geräten mit Audiofunktionen unterstützt.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -681,6 +769,10 @@
       "name": "Radio",
       "description": "Zeigt den Radio-Kanal auf einem Divoom-Gerät an oder wechselt zu einer anderen Audioquelle. Wird nur von Divoom-Geräten mit Audiofunktionen unterstützt.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -699,6 +791,10 @@
       "name": "Liedtexte",
       "description": "Zeigt den Liedtext-Kanal auf einem Divoom-Gerät an. Wird möglicherweise nicht von jedem Divoom-Gerät unterstützt.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -723,6 +819,10 @@
       "name": "Tastatur",
       "description": "Steuert die Tastaturbeleuchtung, speziell auf dem Ditoo.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -737,6 +837,10 @@
       "name": "Spiel",
       "description": "Zeigt ein Spiel auf einem Divoom-Gerät an. Theoretisch lassen sich auch Spiele öffnen, die nicht in der Handy-App angezeigt werden, sie funktionieren aber möglicherweise nicht gut.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -751,6 +855,10 @@
       "name": "Spielsteuerung",
       "description": "Sendet Steuerbefehle an das aktuell geöffnete Spiel auf einem Divoom-Gerät.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -765,6 +873,10 @@
       "name": "Wetter",
       "description": "Stellt das Wetter ein.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -787,6 +899,10 @@
       "name": "Temperatur",
       "description": "Zeigt den Temperatur-Kanal auf einem Divoom-Gerät an.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -805,6 +921,10 @@
       "name": "Im Slot speichern",
       "description": "Speichert Bilder nacheinander als eine Animation in einem Slot des Geräts (Slots 0 bis 2, bleiben bei Stromausfall erhalten; nicht auf Aurabox und Timebox Mini). Anzeigen mit der Aktion Design und derselben Nummer. Auf dem MiniToo, Tiivoo 2 und FlowToo wird jedes Bild ein Eintrag auf einer Custom-Seite (0 = Custom 1, 1 = Custom 2, nicht auf dem Tiivoo 2); anzeigen mit der Aktion Uhr und clock_id 984 oder 986.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
@@ -827,6 +947,10 @@
       "name": "Rohbefehl",
       "description": "Sendet Rohdaten an das Divoom-Gerät. Das kann nützlich sein, wenn etwas nicht stimmt oder von den anderen Modi nicht unterstützt wird.",
       "fields": {
+        "disconnect_after": {
+          "name": "Nach der Aktion trennen",
+          "description": "Gibt die Verbindung nach dieser Aktion frei."
+        },
         "device": {
           "name": "Gerät",
           "description": "Das Divoom-Gerät, an das gesendet werden soll."

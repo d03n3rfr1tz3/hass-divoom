@@ -284,9 +284,11 @@ def test_stream_ends_when_a_frame_is_not_sent(monkeypatch, caplog):
     device, _ = _recording_device(monkeypatch)
     monkeypatch.setattr(device, "send_command", lambda *args, **kwargs: 0)
     stop = _Stop(5)
+    device.background = stop
     with caplog.at_level(logging.WARNING):
         device.stream_background(stop, [([0xaa, 1], 0.1), ([0xaa, 2], 0.1)])
     assert len(stop.delays) == 1
+    assert device.background is None
     assert "background stopped" in caplog.text
 
 

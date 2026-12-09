@@ -1,6 +1,8 @@
 """Legacy notify service for divoom devices."""
 import logging, os, threading
+from contextlib import contextmanager
 import voluptuous as vol
+from PIL import Image
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
@@ -20,6 +22,7 @@ from .devices.divoom import DivoomUnsupportedError
 _LOGGER = logging.getLogger(__package__)
 
 PARAM_MODE = 'mode'
+PARAM_DISCONNECT_AFTER = 'disconnect_after'
 PARAM_TEXT = 'text'
 PARAM_VALUE = 'value'
 
@@ -343,12 +346,25 @@ class DivoomNotificationService(BaseNotificationService):
         except DivoomUnsupportedError:
             if not continue_on_error: raise
             return True # the device already logged the warning, the legacy path stays quiet
-        except OSError:
-            self.disconnect()
-            raise
+
+    @contextmanager
+    def _mode_connection(self, mode, disconnect_after):
+        # Keep cleanup inside the command's lock, even if HA cancels its caller.
+        with self._lock:
+            if disconnect_after and mode == "brightness" and self._device.background is not None:
+                raise ValueError("disconnect_after would stop the animated text background")
+            try:
+                yield
+            except OSError:
+                disconnect_after = True
+                raise
+            finally:
+                if disconnect_after:
+                    self._device.disconnect()
 
     def _call_mode(self, mode, data):
-        with self._lock:
+        disconnect_after = data.get(PARAM_DISCONNECT_AFTER) is True and mode not in ("connect", "disconnect")
+        with self._mode_connection(mode, disconnect_after):
             if mode != "brightness": self._device.stop_background()
             if mode != "connect" and mode != "disconnect":
                 skipPing = True if mode == "gamecontrol" or mode == "raw" else False
@@ -547,6 +563,10 @@ class DivoomNotificationService(BaseNotificationService):
                         _LOGGER.error("file '{0}' not found".format(image_file))
                         return False
                 size = data.get(PARAM_SIZE)
+                if disconnect_after and image_path and self._device.marquee and font_path is None and size is None:
+                    with Image.open(image_path) as background:
+                        if getattr(background, "n_frames", 1) > 1:
+                            raise ValueError("An animated text background needs an open connection; omit disconnect_after")
                 time = data.get(PARAM_TIME)
                 speed = data.get(PARAM_SPEED)
                 color1, color2 = self._resolve_colors(data)

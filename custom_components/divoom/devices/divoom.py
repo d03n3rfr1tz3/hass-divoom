@@ -1159,6 +1159,8 @@ class Divoom:
                 try:
                     self.send_background_frame(index & 0xffff, frames[index % len(frames)][0])
                 except OSError as error:
+                    if self.background is stop:
+                        self.background = None
                     self.logger.warning("{0}: background stopped: {1}".format(self.type, error))
                     return
 
