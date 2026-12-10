@@ -269,8 +269,10 @@ class Divoom128(Divoom):
         self.send_json({"Command": "Device/SetUTC", "Utc": int(clock.timestamp()), "Time": clock.strftime("%Y-%m-%d %H:%M:%S")})
         return result
 
-    ping_request = (0xbd, 0x2b, 0x00)  # get device info
-    ping_reply = b"\x04\xbd\x55\x2b"
+    def send_ping(self, timeout=0.2):
+        """Send a ping (actually it's requesting the device info) to check connectivity"""
+        if self.host != None: self.clear_input_buffer(0)
+        return self.send_command(0xbd, [0x2b, 0x00], skipRead=False, timeout=timeout)
 
     def show_clock(self, clock=None, clock_id=None, twentyfour=None, weather=None, temp=None, calendar=None, color=None, hot=None):
         """Show clock by id, the app's Channel/SetClockSelectId request. These devices

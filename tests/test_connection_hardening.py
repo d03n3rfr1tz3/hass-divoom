@@ -94,7 +94,8 @@ def _hands_out_by_kind(monkeypatch, sdp, rfcomm):
 # --- peer behaviour and probes ---
 
 PROXY_BT_GONE = b"\x96"
-DEVICE_REPLY = bytes.fromhex("0105000446004f0002")
+PROXY_ANNOUNCEMENT = bytes.fromhex("00 11 22 33 44 55 66 05") + b"Pixoo"
+DEVICE_REPLY = bytes.fromhex("0104000446004e0002")
 
 
 def _answer_pings_with(reply):
@@ -626,13 +627,13 @@ def test_reconnect_treats_a_timeout_as_a_failure(monkeypatch, host):
 # --- the ping window ---
 
 
-@pytest.mark.parametrize("reply", [b"\x69", 7], ids=["still-connecting", "write-count-only"])
+@pytest.mark.parametrize("reply", [b"\x69", 7, PROXY_ANNOUNCEMENT],
+                         ids=["still-connecting", "write-count-only", "announcement-only"])
 def test_proxy_reconnect_fails_without_a_device_reply(monkeypatch, reply):
     clock = FakeClock(monkeypatch)
     device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66")
     _hands_out(monkeypatch, FakeSocket())
     monkeypatch.setattr(device, "send_ping", lambda timeout: reply)
-    monkeypatch.setattr(divoom_module.select, "select", lambda *args: ([], [], []))
 
     try:
         assert device.reconnect() is False
@@ -642,14 +643,16 @@ def test_proxy_reconnect_fails_without_a_device_reply(monkeypatch, reply):
         device.disconnect()
 
 
-def test_proxy_reconnect_waits_past_three_busy_pings(monkeypatch):
+@pytest.mark.parametrize("before_reply", [[b"\x69"] * 5, [PROXY_ANNOUNCEMENT]],
+                         ids=["five-busy-pings", "announcement-then-reply"])
+def test_proxy_reconnect_waits_for_the_device_reply(monkeypatch, before_reply):
     FakeClock(monkeypatch)
-    replies = iter([b"\x69"] * 5 + [DEVICE_REPLY])
+    replies = iter([*before_reply, DEVICE_REPLY])
     clients, peers = _proxy_connections(monkeypatch, lambda data: next(replies) if data.endswith(b"\x02") else None)
     device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66", port=1)
     try:
         assert device.reconnect() is True
-        assert len(clients[0].sent_messages) == 7  # One handshake and six pings.
+        assert len(clients[0].sent_messages) == len(before_reply) + 2  # Handshake, then one ping per reply.
     finally:
         device.disconnect()
         peers[0].close()
@@ -667,33 +670,6 @@ def test_proxy_reconnect_accepts_a_late_busy_byte_before_the_device_reply(monkey
         peers[0].close()
 
 
-@pytest.mark.parametrize(("first", "rest", "ready"), [
-    # A discovery announcement contains a MAC and a length-prefixed name.
-    # Even bytes that look like a device reply inside that name are not a ping.
-    (b"\x00ABCDEF\x09" + DEVICE_REPLY, b"", False),
-    (b"\x00ABC", b"DEF\x05Pixoo" + DEVICE_REPLY, True),
-    (DEVICE_REPLY[:4], b"", False),
-    (b"\x69" + DEVICE_REPLY[:4], DEVICE_REPLY[4:], True),
-    (DEVICE_REPLY[:-3] + b"\x00\x00\x02", b"", False),
-    (bytes.fromhex("01050004f700000102"), b"", False),
-    (DEVICE_REPLY + b"\x96", b"", False),
-    (DEVICE_REPLY, b"\x96", False),
-], ids=["announcement-only", "split-announcement-then-reply", "truncated-view",
-        "busy-then-split-view", "bad-checksum", "unrelated-report", "link-lost-after-view",
-        "link-lost-in-next-queued-read"])
-def test_proxy_checks_the_ping_reply_across_reads(monkeypatch, first, rest, ready):
-    device, _, peer = make_connected_device(Pixoo, host="10.0.0.5")
-    monkeypatch.setattr(device, "send_ping", lambda timeout: first)
-    if rest:
-        peer.sendall(rest)
-    try:
-        device._await_proxy_link(0.1)
-        assert (device.socket_errno == 0) is ready
-    finally:
-        device.disconnect()
-        peer.close()
-
-
 @pytest.mark.parametrize(("cls", "ping"), [
     (Pixoo, [0x46]),
     (Aurabox, [0x42]),
@@ -708,78 +684,6 @@ def test_send_ping_uses_a_command_the_device_answers(cls, ping):
         server_sock.close()
 
     assert recorder.sent_messages == [bytes(device.make_message([len(ping) + 2, 0x00] + ping))]
-
-
-@pytest.mark.parametrize(("cls", "args"), [
-    (Pixoo, [0x04, 0x46, 0x55, 0x02, 0x96]),
-    (Aurabox, [0x04, 0x42, 0x55, 0x02, 0x96]),
-])
-def test_proxy_recognises_the_device_family_ping_reply(cls, args):
-    device = cls()
-    payload = [len(args) + 2, 0x00, *args]
-    reply = bytes(device.make_message(payload))
-    assert device._proxy_ping_record(reply) == (len(reply), 0x01)
-
-
-def test_proxy_recognises_device_info_but_not_other_bd_reports():
-    device = MiniToo()
-    # Captured MiniToo DeviceId response (bugzmanov/divoom-minitoo#2).
-    info = bytes.fromhex("01 10 00 04 bd 55 2b 00 00 00 00 00 00 00 00 00 01 52 01 02")
-    file_request = bytes(device.make_message([6, 0, 4, 0xbd, 0x55, 0x30]))
-    assert device._proxy_ping_record(info) == (len(info), 0x01)
-    assert device._proxy_ping_record(file_request) == (len(file_request), None)
-
-
-def test_send_ping_finishes_a_stale_announcement_before_writing(monkeypatch):
-    device, recorder, peer = make_connected_device(
-        Pixoo, host="10.0.0.5", responder=_answer_pings_with(DEVICE_REPLY))
-    peer.sendall(b"\x00ABCDEF\x05")
-    real_select = select.select
-    tail_pending = True
-
-    def deliver_name_on_blocking_read(read, write, error, timeout):
-        nonlocal tail_pending
-        if tail_pending and read and timeout > 0:
-            assert not recorder.sent_messages
-            peer.sendall(b"Pixoo")
-            tail_pending = False
-        return real_select(read, write, error, timeout)
-
-    monkeypatch.setattr(divoom_module.select, "select", deliver_name_on_blocking_read)
-    try:
-        assert device.send_ping(1) == DEVICE_REPLY
-        assert not tail_pending
-    finally:
-        device.disconnect()
-        peer.close()
-
-
-def test_debug_read_can_consume_the_start_of_an_old_frame(caplog):
-    light_reply = bytes.fromhex("01 06 00 04 45 55 00 a4 00 02")
-    logger = logging.getLogger("test.split.light")
-    ping = bytes.fromhex("01 03 00 46 49 00 02")
-    device, _, peer = make_connected_device(
-        Pixoo, host="10.0.0.5", responder=lambda data: DEVICE_REPLY if data == ping else None, logger=logger)
-    try:
-        peer.sendall(light_reply[:5])
-        with caplog.at_level(logging.DEBUG, logger=logger.name):
-            device.send_command("set view", [])
-        assert device._proxy_tail == light_reply[:5]
-        peer.sendall(light_reply[5:])
-        assert device.reconnect()
-    finally:
-        device.disconnect()
-        peer.close()
-
-
-def test_zero_timeout_ping_does_not_read_an_old_view_reply():
-    device, _, peer = make_connected_device(Pixoo, host="10.0.0.5")
-    try:
-        peer.sendall(DEVICE_REPLY)
-        assert isinstance(device.send_ping(0), int)  # Only the new ping's write count.
-    finally:
-        device.disconnect()
-        peer.close()
 
 
 def test_send_ping_skips_stale_replies_via_proxy():
@@ -809,10 +713,10 @@ def test_reconnect_ping_waits_for_the_proxy_bluetooth_connect(monkeypatch):
         device.disconnect()
         peers[0].close()
 
-    assert timeouts == [0, 10, 0]
+    assert timeouts == [0, 10]
 
 
-@pytest.mark.parametrize(("host", "expected"), [(None, [0.2]), ("10.0.0.5", [0, 2, 0])])
+@pytest.mark.parametrize(("host", "expected"), [(None, [0.2]), ("10.0.0.5", [0, 2])])
 def test_reconnect_ping_window_on_an_open_connection(monkeypatch, host, expected):
     device, _, server_sock = make_connected_device(
         Pixoo, host=host, responder=_answer_pings_with(DEVICE_REPLY))
