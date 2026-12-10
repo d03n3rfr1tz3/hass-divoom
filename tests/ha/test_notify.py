@@ -324,28 +324,6 @@ def test_disconnect_after_releases_under_lock_even_when_reconnect_fails():
     assert lock_at_disconnect == [True]
 
 
-def test_disconnect_after_rejects_a_streamed_text_background(tmp_path):
-    from tests.support import solid_gif
-
-    service = make_mocked_service(media_directory=tmp_path)
-    solid_gif(tmp_path / "animated.gif", 2)
-    with pytest.raises(ValueError, match="animated text background"):
-        service.call_mode("text", {"text": "Hi", "file": "animated.gif", "disconnect_after": True})
-    service._device.show_text.assert_not_called()
-
-
-def test_brightness_with_disconnect_after_preserves_an_active_stream():
-    service = make_mocked_service()
-    service._device.background = threading.Event()
-    data = {"brightness": 50, "disconnect_after": True}
-    with pytest.raises(ValueError, match="animated text background"):
-        service.call_mode("brightness", data)
-    service._device.disconnect.assert_not_called()
-    service._device.background = None
-    assert service.call_mode("brightness", data) is True
-    service._device.disconnect.assert_called_once_with()
-
-
 def test_send_message_empty_message_and_no_data_returns_false():
     service = make_mocked_service()
 

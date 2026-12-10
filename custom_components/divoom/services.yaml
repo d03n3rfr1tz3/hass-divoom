@@ -1,9 +1,5 @@
 clock:
   fields:
-    disconnect_after: &disconnect_after
-      advanced: true
-      selector:
-        boolean:
     device:
       required: true
       example: divoom_ditoo
@@ -54,10 +50,13 @@ clock:
             number:
               min: 0
               mode: box
+    disconnect_after: &disconnect_after
+      advanced: true
+      selector:
+        boolean:
 
 light:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -83,28 +82,28 @@ light:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 "on":
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
       selector:
         text:
+    disconnect_after: *disconnect_after
 
 "off":
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
       selector:
         text:
+    disconnect_after: *disconnect_after
 
 brightness:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -119,10 +118,10 @@ brightness:
           max: 100
           unit_of_measurement: "%"
           mode: slider
+    disconnect_after: *disconnect_after
 
 image:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -141,10 +140,10 @@ image:
           max: 65535
           unit_of_measurement: ms
           mode: box
+    disconnect_after: *disconnect_after
 
 text:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -199,10 +198,10 @@ text:
           example: "ha16.gif"
           selector:
             text:
+    disconnect_after: *disconnect_after
 
 design:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -216,10 +215,10 @@ design:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 effects:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -233,10 +232,10 @@ effects:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 visualization:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -258,10 +257,10 @@ visualization:
       example: [0, 0, 0]
       selector:
         color_rgb:
+    disconnect_after: *disconnect_after
 
 signal:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -275,10 +274,10 @@ signal:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 alarm:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -340,10 +339,10 @@ alarm:
           max: 100
           unit_of_measurement: "%"
           mode: slider
+    disconnect_after: *disconnect_after
 
 countdown:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -358,10 +357,10 @@ countdown:
       example: "00:01:30"
       selector:
         time:
+    disconnect_after: *disconnect_after
 
 timer:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -372,10 +371,10 @@ timer:
       example: true
       selector:
         boolean:
+    disconnect_after: *disconnect_after
 
 memorial:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -396,10 +395,10 @@ memorial:
       example: "Happy New Year!"
       selector:
         text:
+    disconnect_after: *disconnect_after
 
 scoreboard:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -419,10 +418,10 @@ scoreboard:
           min: 0
           max: 65535
           mode: box
+    disconnect_after: *disconnect_after
 
 noise:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -433,10 +432,10 @@ noise:
       example: true
       selector:
         boolean:
+    disconnect_after: *disconnect_after
 
 sleep:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -558,10 +557,10 @@ sleep:
               max: 100
               unit_of_measurement: "%"
               mode: slider
+    disconnect_after: *disconnect_after
 
 datetime:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -571,10 +570,10 @@ datetime:
       example: "2024-12-31 18:30:00"
       selector:
         datetime:
+    disconnect_after: *disconnect_after
 
 equalizer:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -600,10 +599,10 @@ equalizer:
       example: false
       selector:
         boolean:
+    disconnect_after: *disconnect_after
 
 volume:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -618,10 +617,10 @@ volume:
           max: 100
           unit_of_measurement: "%"
           mode: slider
+    disconnect_after: *disconnect_after
 
 playstate:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -638,10 +637,10 @@ playstate:
             - pause
             - play
             - next
+    disconnect_after: *disconnect_after
 
 radio:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -668,10 +667,10 @@ radio:
           step: 0.1
           unit_of_measurement: MHz
           mode: box
+    disconnect_after: *disconnect_after
 
 lyrics:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -694,10 +693,10 @@ lyrics:
               min: 0
               max: 20
               mode: box
+    disconnect_after: *disconnect_after
 
 keyboard:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -713,10 +712,10 @@ keyboard:
             - previous
             - toggle
             - next
+    disconnect_after: *disconnect_after
 
 game:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -729,10 +728,10 @@ game:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 gamecontrol:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -751,10 +750,10 @@ gamecontrol:
             - up
             - down
             - ok
+    disconnect_after: *disconnect_after
 
 weather:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -796,10 +795,10 @@ weather:
             - sunny
             - windy
             - windy-variant
+    disconnect_after: *disconnect_after
 
 temperature:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -817,10 +816,10 @@ temperature:
       example: [250, 0, 0]
       selector:
         color_rgb:
+    disconnect_after: *disconnect_after
 
 store:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_pixoo_max
@@ -848,10 +847,10 @@ store:
           max: 65535
           unit_of_measurement: ms
           mode: box
+    disconnect_after: *disconnect_after
 
 raw:
   fields:
-    disconnect_after: *disconnect_after
     device:
       required: true
       example: divoom_ditoo
@@ -862,6 +861,7 @@ raw:
       example: [0x74, 0x64]
       selector:
         object:
+    disconnect_after: *disconnect_after
 
 connect:
   fields:
