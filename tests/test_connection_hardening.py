@@ -94,6 +94,7 @@ def _hands_out_by_kind(monkeypatch, sdp, rfcomm):
 # --- peer behaviour and probes ---
 
 PROXY_BT_GONE = b"\x96"
+PROXY_ANNOUNCEMENT = bytes.fromhex("00 11 22 33 44 55 66 05") + b"Pixoo"
 DEVICE_REPLY = bytes.fromhex("0104000446004e0002")
 
 
@@ -626,7 +627,8 @@ def test_reconnect_treats_a_timeout_as_a_failure(monkeypatch, host):
 # --- the ping window ---
 
 
-@pytest.mark.parametrize("reply", [b"\x69", 7], ids=["still-connecting", "write-count-only"])
+@pytest.mark.parametrize("reply", [b"\x69", 7, PROXY_ANNOUNCEMENT],
+                         ids=["still-connecting", "write-count-only", "announcement-only"])
 def test_proxy_reconnect_fails_without_a_device_reply(monkeypatch, reply):
     clock = FakeClock(monkeypatch)
     device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66")
@@ -641,14 +643,16 @@ def test_proxy_reconnect_fails_without_a_device_reply(monkeypatch, reply):
         device.disconnect()
 
 
-def test_proxy_reconnect_waits_past_three_busy_pings(monkeypatch):
+@pytest.mark.parametrize("before_reply", [[b"\x69"] * 5, [PROXY_ANNOUNCEMENT]],
+                         ids=["five-busy-pings", "announcement-then-reply"])
+def test_proxy_reconnect_waits_for_the_device_reply(monkeypatch, before_reply):
     FakeClock(monkeypatch)
-    replies = iter([b"\x69"] * 5 + [DEVICE_REPLY])
+    replies = iter([*before_reply, DEVICE_REPLY])
     clients, peers = _proxy_connections(monkeypatch, lambda data: next(replies) if data.endswith(b"\x02") else None)
     device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66", port=1)
     try:
         assert device.reconnect() is True
-        assert len(clients[0].sent_messages) == 7  # One handshake and six pings.
+        assert len(clients[0].sent_messages) == len(before_reply) + 2  # Handshake, then one ping per reply.
     finally:
         device.disconnect()
         peers[0].close()

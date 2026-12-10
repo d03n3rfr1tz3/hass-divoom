@@ -425,8 +425,9 @@ class Divoom:
             if reply[-1:] == b"\x96":
                 self.socket_errno = 696  # the proxy has no Bluetooth link
                 return
-            if reply[-1:] != b"\x69":
-                return  # a device reply
+            # Assume small proxy announcements arrive in one read; device frames end in 0x02.
+            if reply[-1:] == b"\x02":
+                return
             time.sleep(min(0.5, max(0, deadline - time.monotonic())))
             timeout = deadline - time.monotonic()
         self.socket_errno = errno.ETIMEDOUT
