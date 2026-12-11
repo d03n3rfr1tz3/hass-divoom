@@ -240,6 +240,11 @@ data:
 `device` is required and picks the device you want to talk to.
 In the UI it is a dropdown listing your configured Divoom devices. In YAML just put in the name of your configured Divoom device.
 
+`disconnect_after` is optional and available for every mode except `connect` and `disconnect`.
+Set it to `true` to release the connection right after that action, even if it fails. For a sequence
+of actions, set it only on the last one. As with `divoom.disconnect`, this also stops an animated
+marquee background streamed by Home Assistant.
+
 If your device does not support the mode you are calling, the action fails with an error telling you
 so, instead of silently doing nothing.
 
@@ -370,11 +375,6 @@ data:
 
 #### MODE disconnect
 Explicitly disconnects from your configured Divoom device. Might be useful, if you cannot connect with your Phone or other devices. Typically this component leaves the connection open to your Divoom device.
-
-To release the device after an action, set `disconnect_after: true` in its `data`.
-For a sequence (e.g. power on, set brightness, send an image), set it only on the last action.
-The connection is released even if the action fails. As with `divoom.disconnect`, disconnecting
-stops any animated marquee background that Home Assistant is streaming.
 
 ```yaml
 action: divoom.disconnect
