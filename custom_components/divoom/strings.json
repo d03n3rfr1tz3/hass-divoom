@@ -360,6 +360,14 @@
         "file": {
           "name": "Background file",
           "description": "A static or animated image behind the text, relative to the configured media directory, in place of the background color. An animation keeps streaming until the device gets another action than brightness."
+        },
+        "static": {
+          "name": "Static",
+          "description": "Shows the text standing still instead of scrolling, wrapped and centered at the largest size that fills the screen of the device. Without a font it uses the built-in pixel font with thin, 1 pixel wide strokes. With a font it uses the given size or the largest size that fits."
+        },
+        "bold": {
+          "name": "Bold",
+          "description": "Scales the pixels of the built-in font into blocks instead of keeping the strokes 1 pixel wide. Only for the static text."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Device text",
           "description": "Only for the devices that scroll the text on their own, and not together with the classic text."
+        },
+        "static": {
+          "name": "Static text",
+          "description": "Shows the text without scrolling, on all devices. Not together with a background file."
         }
       }
     },

@@ -360,6 +360,14 @@
         "file": {
           "name": "Plik tła",
           "description": "Statyczny lub animowany obraz za tekstem, względem skonfigurowanego katalogu multimediów, zamiast koloru tła. Animacja jest przesyłana dalej, dopóki urządzenie nie otrzyma innej akcji niż jasność."
+        },
+        "static": {
+          "name": "Statyczny",
+          "description": "Wyświetla tekst nieruchomo zamiast przewijać, zawinięty i wyśrodkowany w największym rozmiarze, który wypełnia ekran urządzenia. Bez czcionki używa wbudowanej czcionki pikselowej o cienkich liniach szerokości 1 piksela. Z czcionką używa podanego rozmiaru lub największego, który się mieści."
+        },
+        "bold": {
+          "name": "Pogrubienie",
+          "description": "Skaluje piksele wbudowanej czcionki do bloków zamiast zachować linie szerokości 1 piksela. Tylko dla tekstu statycznego."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Tekst urządzenia",
           "description": "Tylko dla urządzeń, które przewijają tekst samodzielnie, i nie razem z klasycznym tekstem."
+        },
+        "static": {
+          "name": "Tekst statyczny",
+          "description": "Wyświetla tekst bez przewijania, na wszystkich urządzeniach. Nie razem z plikiem tła."
         }
       }
     },

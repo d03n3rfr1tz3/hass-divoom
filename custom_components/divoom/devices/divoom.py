@@ -3,6 +3,7 @@
 import datetime, errno, itertools, logging, math, os, re, select, socket, threading, time
 from PIL import Image, ImageDraw, ImageFont
 
+from . import pixelfont
 from .marks import SLOT_START_MARK
 
 MARQUEE_FONT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fonts", "divoom.ttf")
@@ -690,6 +691,21 @@ class Divoom:
         
         return self.encode_frames(decoded, needsFlags)
     
+    def render_static_text(self, text, font, size=None, color1=None, color2=None, bold=None):
+        """Draw static text that fills the screen: with font at size or the largest
+        size that fits, or else with the built-in pixel font at the largest scale."""
+        if color2 is None or len(color2) < 3: color2 = [0x00, 0x00, 0x00]
+        if color1 is None or len(color1) < 3: color1 = self.invert_color(color2)
+        if font is not None:
+            return pixelfont.render_font(text, font, size, self.screensize, color1, color2)
+        return pixelfont.render(text, self.screensize, color1, color2, bold=bool(bold), logger=self.logger)
+
+    def process_static_text(self, text, font, size=None, color1=None, color2=None, bold=None):
+        img = self.render_static_text(text, font, size=size, color1=color1, color2=color2, bold=bold)
+        needsFlags = True if self.screensize == 32 else False
+        decoded = self.decode_image(img, (self.screensize, self.screensize), 0, needsFlags)
+        return self.encode_frames(decoded, needsFlags)
+
     def process_frame(self, pixels, colors, colorCount, framesCount, time, needsFlags):
         timeCode = [0x00, 0x00]
         if framesCount > 1:
@@ -1084,12 +1100,18 @@ class Divoom:
     def show_temperature(self, value=None, color=None):
         self.unsupported("the temperature mode")
 
-    def show_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None, file=None):
+    def show_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None, file=None, static=None, bold=None):
         """Show scrolling text on the Divoom device. Without font and size,
-        devices with marquee show it as their marquee."""
+        devices with marquee show it as their marquee. Static text stands still
+        and fills the screen instead."""
         if len(text) > 255:
             self.logger.warning("{0}: text has {1} characters, keeping 255".format(self.type, len(text)))
             text = text[:255]
+        if static:
+            if file is not None:
+                self.logger.warning("{0}: the static text has no background file, ignoring it".format(self.type))
+            frames, framesCount = self.process_static_text(text, font, size=size, color1=color1, color2=color2, bold=bold)
+            return self.send_frames(frames, framesCount)
         if speed is not None: speed = min(30, max(1, int(speed))) # notify skips the schema
         if self.marquee and font is None and size is None:
             return self.show_marquee(text, color1=color1, color2=color2, speed=speed, file=file, time=time)

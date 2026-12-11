@@ -360,6 +360,14 @@
         "file": {
           "name": "Ficheiro de fundo",
           "description": "Uma imagem estática ou animada atrás do texto, relativa à diretoria de multimédia configurada, em vez da cor de fundo. Uma animação continua a ser transmitida até o dispositivo receber outra ação que não seja o brilho."
+        },
+        "static": {
+          "name": "Estático",
+          "description": "Mostra o texto parado em vez de rolar, quebrado e centralizado no maior tamanho que preenche a tela do dispositivo. Sem fonte usa a fonte de pixels integrada com traços finos de 1 pixel. Com fonte usa o tamanho indicado ou o maior tamanho que couber."
+        },
+        "bold": {
+          "name": "Negrito",
+          "description": "Amplia os pixels da fonte integrada em blocos em vez de manter os traços com 1 pixel. Apenas para o texto estático."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Texto do dispositivo",
           "description": "Apenas para os dispositivos que deslizam o texto por si próprios, e não em conjunto com o texto clássico."
+        },
+        "static": {
+          "name": "Texto estático",
+          "description": "Mostra o texto sem rolagem, em todos os dispositivos. Não junto com um arquivo de fundo."
         }
       }
     },

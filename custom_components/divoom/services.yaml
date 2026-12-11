@@ -198,6 +198,17 @@ text:
           example: "ha16.gif"
           selector:
             text:
+    static:
+      collapsed: false
+      fields:
+        static:
+          example: true
+          selector:
+            boolean:
+        bold:
+          example: false
+          selector:
+            boolean:
     disconnect_after: *disconnect_after
 
 design:
