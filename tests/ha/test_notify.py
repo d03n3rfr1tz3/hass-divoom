@@ -315,6 +315,15 @@ def test_send_message_invalid_mode_logs_and_returns_false():
     assert service._device.mock_calls == [call.stop_background(), call.reconnect(skipPing=False)]
 
 
+def test_disconnect_after_releases_under_lock_even_when_reconnect_fails():
+    service = make_mocked_service()
+    service._device.reconnect.return_value = False
+    lock_at_disconnect = []
+    service._device.disconnect.side_effect = lambda: lock_at_disconnect.append(service._lock.locked())
+    assert service.call_mode("on", {"disconnect_after": True}) is False
+    assert lock_at_disconnect == [True]
+
+
 def test_send_message_empty_message_and_no_data_returns_false():
     service = make_mocked_service()
 

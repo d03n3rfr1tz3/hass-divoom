@@ -171,6 +171,10 @@
       "name": "Relógio",
       "description": "Mostra o canal de relógio num dispositivo Divoom. Este modo é muito limitado em dispositivos mais antigos, como a Aurabox ou a Timebox Mini.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -223,6 +227,10 @@
       "name": "Luz",
       "description": "Mostra o canal de luz num dispositivo Divoom. Este modo é muito limitado na Aurabox, porque só suporta 8 cores.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -245,6 +253,10 @@
       "name": "Ligar",
       "description": "Liga o ecrã, definindo os pixéis a preto, o brilho a 100 e um sinalizador de energia específico a 1. Como os pixéis continuam pretos e não há forma automática de voltar ao modo mostrado anteriormente, deves enviar a seguir outra ação, como «Relógio».",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -255,6 +267,10 @@
       "name": "Desligar",
       "description": "Desliga o ecrã, definindo os pixéis a preto, o brilho a 0 e um sinalizador de energia específico a 0.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -265,6 +281,10 @@
       "name": "Brilho",
       "description": "Define o brilho de um dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -279,6 +299,10 @@
       "name": "Imagem",
       "description": "Mostra uma imagem estática ou animada num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -297,6 +321,10 @@
       "name": "Texto",
       "description": "Mostra texto deslizante num dispositivo Divoom. Todos os dispositivos exceto o Aurabox, o Timebox Mini, o MiniToo, o Tiivoo 2 e o FlowToo deslizam o texto por si próprios, até 255 caracteres, sobre uma cor de fundo ou um ficheiro de fundo. Os campos do texto clássico mostram-no em vez disso como animação, em que um texto mais longo ou uma fonte larga pode não caber no limite de cerca de 60 fotogramas.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -349,6 +377,10 @@
       "name": "Design",
       "description": "Mostra o canal de designs num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -363,6 +395,10 @@
       "name": "Efeitos",
       "description": "Mostra o canal de efeitos num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -377,6 +413,10 @@
       "name": "Visualização",
       "description": "Mostra o canal de visualização num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -399,6 +439,10 @@
       "name": "Sinal",
       "description": "Mostra o canal de sinal num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -413,6 +457,10 @@
       "name": "Alarme",
       "description": "Define um alarme num dispositivo Divoom. Poderás ter de experimentar quais as opções que o teu dispositivo Divoom suporta e o que realmente alteram. Os valores não suportados são ignorados ou, se possível, colocados diretamente a zero, para evitar comportamentos estranhos.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -451,6 +499,10 @@
       "name": "Contagem decrescente",
       "description": "Mostra a ferramenta de contagem decrescente num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -469,6 +521,10 @@
       "name": "Cronómetro",
       "description": "Mostra a ferramenta de cronómetro num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -483,6 +539,10 @@
       "name": "Efeméride",
       "description": "Define uma efeméride (lembrete) num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -505,6 +565,10 @@
       "name": "Marcador",
       "description": "Mostra o canal ou a ferramenta de marcador num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -523,6 +587,10 @@
       "name": "Sonómetro",
       "description": "Mostra o sonómetro num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -537,6 +605,10 @@
       "name": "Modo de sono",
       "description": "Mostra o modo de sono num dispositivo Divoom, que reproduz sons relaxantes, opcionalmente com temporizador e luz.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -613,6 +685,10 @@
       "name": "Data e hora",
       "description": "Define a data e a hora de um dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -627,6 +703,10 @@
       "name": "Equalizador",
       "description": "Inicia o equalizador de música num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -653,6 +733,10 @@
       "name": "Volume",
       "description": "Define o volume de um dispositivo Divoom. Apenas suportado por dispositivos Divoom com funções de áudio.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -667,6 +751,10 @@
       "name": "Estado de reprodução",
       "description": "Controla a música atualmente reproduzida num dispositivo Divoom. Apenas suportado por dispositivos Divoom com funções de áudio.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -681,6 +769,10 @@
       "name": "Rádio",
       "description": "Mostra o canal de rádio num dispositivo Divoom ou muda para outra fonte de áudio. Apenas suportado por dispositivos Divoom com funções de áudio.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -699,6 +791,10 @@
       "name": "Letras",
       "description": "Mostra o canal de letras num dispositivo Divoom. Pode não ser suportado por todos os dispositivos Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -723,6 +819,10 @@
       "name": "Teclado",
       "description": "Controla os LED do teclado, especificamente no Ditoo.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -737,6 +837,10 @@
       "name": "Jogo",
       "description": "Mostra um jogo num dispositivo Divoom. É teoricamente possível abrir jogos que não aparecem na aplicação do teu telemóvel, mas podem não funcionar muito bem.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -751,6 +855,10 @@
       "name": "Controlo do jogo",
       "description": "Envia comandos de controlo para o jogo atualmente aberto num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -765,6 +873,10 @@
       "name": "Meteorologia",
       "description": "Define a meteorologia.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -787,6 +899,10 @@
       "name": "Temperatura",
       "description": "Mostra o canal de temperatura num dispositivo Divoom.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -805,6 +921,10 @@
       "name": "Guardar no slot",
       "description": "Guarda imagens, uma após a outra, como uma única animação num slot do dispositivo (slots 0 a 2, mantidos após uma falha de energia; não no Aurabox e Timebox Mini). Mostre-a com a ação Design e o mesmo número. No MiniToo, no Tiivoo 2 e no FlowToo cada imagem torna-se um item de uma página personalizada (0 = Custom 1, 1 = Custom 2, não no Tiivoo 2); mostre-a com a ação Relógio e clock_id 984 ou 986.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."
@@ -827,6 +947,10 @@
       "name": "Comando em bruto",
       "description": "Envia dados em bruto para o dispositivo Divoom. Pode ser útil se algo estiver errado ou não for suportado pelos outros modos.",
       "fields": {
+        "disconnect_after": {
+          "name": "Desligar após a ação",
+          "description": "Liberta a ligação quando esta ação termina."
+        },
         "device": {
           "name": "Dispositivo",
           "description": "O dispositivo Divoom para o qual esta ação é enviada."

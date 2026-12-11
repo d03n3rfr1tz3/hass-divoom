@@ -1,5 +1,6 @@
 """Legacy notify service for divoom devices."""
 import logging, os, threading
+from contextlib import contextmanager
 import voluptuous as vol
 
 from homeassistant.core import HomeAssistant
@@ -20,6 +21,7 @@ from .devices.divoom import DivoomUnsupportedError
 _LOGGER = logging.getLogger(__package__)
 
 PARAM_MODE = 'mode'
+PARAM_DISCONNECT_AFTER = 'disconnect_after'
 PARAM_TEXT = 'text'
 PARAM_VALUE = 'value'
 
@@ -343,12 +345,23 @@ class DivoomNotificationService(BaseNotificationService):
         except DivoomUnsupportedError:
             if not continue_on_error: raise
             return True # the device already logged the warning, the legacy path stays quiet
-        except OSError:
-            self.disconnect()
-            raise
+
+    @contextmanager
+    def _mode_connection(self, disconnect_after):
+        # Keep cleanup inside the command's lock, even if HA cancels its caller.
+        with self._lock:
+            try:
+                yield
+            except OSError:
+                disconnect_after = True
+                raise
+            finally:
+                if disconnect_after:
+                    self._device.disconnect()
 
     def _call_mode(self, mode, data):
-        with self._lock:
+        disconnect_after = data.get(PARAM_DISCONNECT_AFTER) is True and mode not in ("connect", "disconnect")
+        with self._mode_connection(disconnect_after):
             if mode != "brightness": self._device.stop_background()
             if mode != "connect" and mode != "disconnect":
                 skipPing = True if mode == "gamecontrol" or mode == "raw" else False

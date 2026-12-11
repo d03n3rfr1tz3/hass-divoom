@@ -304,6 +304,18 @@ async def test_clock_service_reconnects_first(hass):
     service._device.reconnect.assert_called_once_with(skipPing=False)
 
 
+async def test_disconnect_after_releases_only_the_requested_action(hass):
+    assert await async_setup_component(hass, DOMAIN, {})
+    entry, service = register_device(hass)
+    target = {CONF_DEVICE: device_slug(entry)}
+    await hass.services.async_call(DOMAIN, "on", target, blocking=True)
+    service._device.disconnect.assert_not_called()
+
+    await hass.services.async_call(DOMAIN, "clock", {**target, "clock": 1, "disconnect_after": True}, blocking=True)
+    service._device.show_clock.assert_called_once()
+    service._device.disconnect.assert_called_once_with()
+
+
 async def test_clock_service_raises_when_call_mode_fails(hass):
     """A False from call_mode has to surface in the UI. The notify path can
     only log it, but a service call has somewhere to throw."""

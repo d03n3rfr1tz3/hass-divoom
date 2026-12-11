@@ -371,6 +371,11 @@ data:
 #### MODE disconnect
 Explicitly disconnects from your configured Divoom device. Might be useful, if you cannot connect with your Phone or other devices. Typically this component leaves the connection open to your Divoom device.
 
+To release the device after an action, set `disconnect_after: true` in its `data`.
+For a sequence (e.g. power on, set brightness, send an image), set it only on the last action.
+The connection is released even if the action fails. As with `divoom.disconnect`, disconnecting
+stops any animated marquee background that Home Assistant is streaming.
+
 ```yaml
 action: divoom.disconnect
 data:

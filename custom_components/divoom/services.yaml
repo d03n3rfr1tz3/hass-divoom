@@ -50,6 +50,10 @@ clock:
             number:
               min: 0
               mode: box
+    disconnect_after: &disconnect_after
+      advanced: true
+      selector:
+        boolean:
 
 light:
   fields:
@@ -78,6 +82,7 @@ light:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 "on":
   fields:
@@ -86,6 +91,7 @@ light:
       example: divoom_ditoo
       selector:
         text:
+    disconnect_after: *disconnect_after
 
 "off":
   fields:
@@ -94,6 +100,7 @@ light:
       example: divoom_ditoo
       selector:
         text:
+    disconnect_after: *disconnect_after
 
 brightness:
   fields:
@@ -111,6 +118,7 @@ brightness:
           max: 100
           unit_of_measurement: "%"
           mode: slider
+    disconnect_after: *disconnect_after
 
 image:
   fields:
@@ -132,6 +140,7 @@ image:
           max: 65535
           unit_of_measurement: ms
           mode: box
+    disconnect_after: *disconnect_after
 
 text:
   fields:
@@ -189,6 +198,7 @@ text:
           example: "ha16.gif"
           selector:
             text:
+    disconnect_after: *disconnect_after
 
 design:
   fields:
@@ -205,6 +215,7 @@ design:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 effects:
   fields:
@@ -221,6 +232,7 @@ effects:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 visualization:
   fields:
@@ -245,6 +257,7 @@ visualization:
       example: [0, 0, 0]
       selector:
         color_rgb:
+    disconnect_after: *disconnect_after
 
 signal:
   fields:
@@ -261,6 +274,7 @@ signal:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 alarm:
   fields:
@@ -325,6 +339,7 @@ alarm:
           max: 100
           unit_of_measurement: "%"
           mode: slider
+    disconnect_after: *disconnect_after
 
 countdown:
   fields:
@@ -342,6 +357,7 @@ countdown:
       example: "00:01:30"
       selector:
         time:
+    disconnect_after: *disconnect_after
 
 timer:
   fields:
@@ -355,6 +371,7 @@ timer:
       example: true
       selector:
         boolean:
+    disconnect_after: *disconnect_after
 
 memorial:
   fields:
@@ -378,6 +395,7 @@ memorial:
       example: "Happy New Year!"
       selector:
         text:
+    disconnect_after: *disconnect_after
 
 scoreboard:
   fields:
@@ -400,6 +418,7 @@ scoreboard:
           min: 0
           max: 65535
           mode: box
+    disconnect_after: *disconnect_after
 
 noise:
   fields:
@@ -413,6 +432,7 @@ noise:
       example: true
       selector:
         boolean:
+    disconnect_after: *disconnect_after
 
 sleep:
   fields:
@@ -537,6 +557,7 @@ sleep:
               max: 100
               unit_of_measurement: "%"
               mode: slider
+    disconnect_after: *disconnect_after
 
 datetime:
   fields:
@@ -549,6 +570,7 @@ datetime:
       example: "2024-12-31 18:30:00"
       selector:
         datetime:
+    disconnect_after: *disconnect_after
 
 equalizer:
   fields:
@@ -577,6 +599,7 @@ equalizer:
       example: false
       selector:
         boolean:
+    disconnect_after: *disconnect_after
 
 volume:
   fields:
@@ -594,6 +617,7 @@ volume:
           max: 100
           unit_of_measurement: "%"
           mode: slider
+    disconnect_after: *disconnect_after
 
 playstate:
   fields:
@@ -613,6 +637,7 @@ playstate:
             - pause
             - play
             - next
+    disconnect_after: *disconnect_after
 
 radio:
   fields:
@@ -642,6 +667,7 @@ radio:
           step: 0.1
           unit_of_measurement: MHz
           mode: box
+    disconnect_after: *disconnect_after
 
 lyrics:
   fields:
@@ -667,6 +693,7 @@ lyrics:
               min: 0
               max: 20
               mode: box
+    disconnect_after: *disconnect_after
 
 keyboard:
   fields:
@@ -685,6 +712,7 @@ keyboard:
             - previous
             - toggle
             - next
+    disconnect_after: *disconnect_after
 
 game:
   fields:
@@ -700,6 +728,7 @@ game:
           min: 0
           max: 255
           mode: box
+    disconnect_after: *disconnect_after
 
 gamecontrol:
   fields:
@@ -721,6 +750,7 @@ gamecontrol:
             - up
             - down
             - ok
+    disconnect_after: *disconnect_after
 
 weather:
   fields:
@@ -765,6 +795,7 @@ weather:
             - sunny
             - windy
             - windy-variant
+    disconnect_after: *disconnect_after
 
 temperature:
   fields:
@@ -785,6 +816,7 @@ temperature:
       example: [250, 0, 0]
       selector:
         color_rgb:
+    disconnect_after: *disconnect_after
 
 store:
   fields:
@@ -815,6 +847,7 @@ store:
           max: 65535
           unit_of_measurement: ms
           mode: box
+    disconnect_after: *disconnect_after
 
 raw:
   fields:
@@ -828,6 +861,7 @@ raw:
       example: [0x74, 0x64]
       selector:
         object:
+    disconnect_after: *disconnect_after
 
 connect:
   fields:

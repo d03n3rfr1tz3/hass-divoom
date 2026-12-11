@@ -27,6 +27,7 @@ from .notify import (
     PARAM_CLOCK_ID,
     PARAM_COLOR,
     PARAM_COUNTDOWN,
+    PARAM_DISCONNECT_AFTER,
     PARAM_EFFECT,
     PARAM_FILE,
     PARAM_FONT,
@@ -68,6 +69,7 @@ SERVICES_YAML = os.path.join(os.path.dirname(__file__), "services.yaml")
 
 TARGET_SCHEMA = {
     vol.Required(CONF_DEVICE): cv.string,
+    vol.Optional(PARAM_DISCONNECT_AFTER): cv.boolean,
 }
 
 RGB = vol.All(
@@ -296,10 +298,10 @@ SERVICE_SCHEMAS = {
         vol.Required(PARAM_RAW): vol.All(cv.ensure_list, vol.Length(min=1)),
     }),
     "connect": vol.Schema({
-        **TARGET_SCHEMA,
+        vol.Required(CONF_DEVICE): cv.string,
     }),
     "disconnect": vol.Schema({
-        **TARGET_SCHEMA,
+        vol.Required(CONF_DEVICE): cv.string,
     }),
 }
 

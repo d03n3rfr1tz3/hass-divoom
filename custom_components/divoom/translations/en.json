@@ -171,6 +171,10 @@
       "name": "Clock",
       "description": "Shows the clock channel on a Divoom device. This mode is very limited on older devices such as the Aurabox or the Timebox Mini.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -223,6 +227,10 @@
       "name": "Light",
       "description": "Shows the light channel on a Divoom device. This mode is very limited on the Aurabox, because it only supports 8 colors.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -245,6 +253,10 @@
       "name": "Turn on",
       "description": "Turns the display on, by setting the pixels to black, the brightness to 100 and also switching a specific power flag to 1. Because the pixels stay black and there is no automatic way back to the previously shown mode, you should send another action such as Clock afterwards.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -255,6 +267,10 @@
       "name": "Turn off",
       "description": "Turns the display off, by setting the pixels to black, the brightness to 0 and also switching a specific power flag to 0.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -265,6 +281,10 @@
       "name": "Brightness",
       "description": "Sets the brightness of a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -279,6 +299,10 @@
       "name": "Image",
       "description": "Shows a static or animated image on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -297,6 +321,10 @@
       "name": "Text",
       "description": "Shows scrolling text on a Divoom device. All devices except the Aurabox, Timebox Mini, MiniToo, Tiivoo 2 and FlowToo scroll the text on their own, up to 255 characters, over a background color or a background file. The fields of the classic text render it as an animation instead, where a longer text or a wide font might not fit into the frame limitation of ~60 frames.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -349,6 +377,10 @@
       "name": "Design",
       "description": "Shows the design channel on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -363,6 +395,10 @@
       "name": "Effects",
       "description": "Shows the effects channel on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -377,6 +413,10 @@
       "name": "Visualization",
       "description": "Shows the visualization channel on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -399,6 +439,10 @@
       "name": "Signal",
       "description": "Shows the signal channel on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -413,6 +457,10 @@
       "name": "Alarm",
       "description": "Sets an alarm on a Divoom device. You might have to experiment with the options your Divoom device supports and what it actually changes. Unsupported values will be ignored or if possible directly zeroed, to prevent strange behavior.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -451,6 +499,10 @@
       "name": "Countdown",
       "description": "Shows the countdown tool on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -469,6 +521,10 @@
       "name": "Timer",
       "description": "Shows the timer tool on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -483,6 +539,10 @@
       "name": "Memorial",
       "description": "Sets a memorial (reminder) on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -505,6 +565,10 @@
       "name": "Scoreboard",
       "description": "Shows the scoreboard channel or tool on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -523,6 +587,10 @@
       "name": "Noise meter",
       "description": "Shows the noise meter on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -537,6 +605,10 @@
       "name": "Sleep mode",
       "description": "Shows the sleep mode on a Divoom device, which plays soothing sounds, optionally with a timer and light.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -613,6 +685,10 @@
       "name": "Date and time",
       "description": "Sets the date and time of a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -627,6 +703,10 @@
       "name": "Equalizer",
       "description": "Starts the music equalizer on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -653,6 +733,10 @@
       "name": "Volume",
       "description": "Sets the volume of a Divoom device. Only supported by Divoom devices with audio features.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -667,6 +751,10 @@
       "name": "Play state",
       "description": "Controls the music currently played on a Divoom device. Only supported by Divoom devices with audio features.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -681,6 +769,10 @@
       "name": "Radio",
       "description": "Shows the radio channel on a Divoom device or switches to another audio source. Only supported by Divoom devices with audio features.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -699,6 +791,10 @@
       "name": "Lyrics",
       "description": "Shows the lyrics channel on a Divoom device. Might not be supported by every Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -723,6 +819,10 @@
       "name": "Keyboard",
       "description": "Controls the keyboard LEDs, specifically on the Ditoo.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -737,6 +837,10 @@
       "name": "Game",
       "description": "Shows a game on a Divoom device. It is theoretically possible to open games that are not shown in your phone app, but they might not work very well.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -751,6 +855,10 @@
       "name": "Game control",
       "description": "Sends controlling commands to the currently open game on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -765,6 +873,10 @@
       "name": "Weather",
       "description": "Sets the weather.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -787,6 +899,10 @@
       "name": "Temperature",
       "description": "Shows the temperature channel on a Divoom device.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -805,6 +921,10 @@
       "name": "Store in slot",
       "description": "Stores images, one after another, as one animation in a slot of the device (slots 0 to 2, kept across power cuts; not on the Aurabox and Timebox Mini). Show it with the design action and the same number. On the MiniToo, Tiivoo 2 and FlowToo each image becomes an item on a custom page (0 = Custom 1, 1 = Custom 2, not on the Tiivoo 2); show it with the clock action and clock_id 984 or 986.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
@@ -827,6 +947,10 @@
       "name": "Raw command",
       "description": "Sends raw data to the Divoom device. Might be useful, if there is something wrong or not supported by the other modes.",
       "fields": {
+        "disconnect_after": {
+          "name": "Disconnect after action",
+          "description": "Release the connection when this action finishes."
+        },
         "device": {
           "name": "Device",
           "description": "The Divoom device to send this to."
