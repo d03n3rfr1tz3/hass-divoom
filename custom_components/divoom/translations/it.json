@@ -360,6 +360,14 @@
         "file": {
           "name": "File di sfondo",
           "description": "Un'immagine statica o animata dietro il testo, relativa alla cartella multimediale configurata, al posto del colore di sfondo. Un'animazione continua a essere trasmessa finché il dispositivo non riceve un'azione diversa dalla luminosità."
+        },
+        "static": {
+          "name": "Statico",
+          "description": "Mostra il testo fermo invece di scorrerlo, a capo e centrato alla dimensione più grande che riempie lo schermo del dispositivo. Senza carattere usa il carattere pixel integrato con tratti sottili di 1 pixel. Con un carattere usa la dimensione indicata o la più grande che entra."
+        },
+        "bold": {
+          "name": "Grassetto",
+          "description": "Ingrandisce i pixel del carattere integrato in blocchi invece di mantenere i tratti di 1 pixel. Solo per il testo statico."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Testo del dispositivo",
           "description": "Solo per i dispositivi che fanno scorrere il testo da soli, e non insieme al testo classico."
+        },
+        "static": {
+          "name": "Testo statico",
+          "description": "Mostra il testo senza scorrimento, su tutti i dispositivi. Non insieme a un file di sfondo."
         }
       }
     },

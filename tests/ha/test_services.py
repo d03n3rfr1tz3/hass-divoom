@@ -408,6 +408,13 @@ DISPATCH_CASES = [
         {"size": None, "time": 80, "color1": None, "color2": None, "speed": None,
          "file": os.path.join("pixelart", "ha16.gif")},
     ),
+    (
+        "text",
+        {"text": "45.0", "static": True, "bold": True}, {"text": "45.0", "static": True, "bold": True},
+        "show_text", ("45.0", None),
+        {"size": None, "time": None, "color1": None, "color2": None, "speed": None, "file": None,
+         "static": True, "bold": True},
+    ),
     ("design", {"number": 2}, {"number": 2}, "show_design", (), {"number": 2}),
     (
         "store",
@@ -1345,7 +1352,7 @@ def test_text_stops_at_255_characters():
         schema({CONF_DEVICE: "divoom_test", "text": "x" * 256})
 
 
-@pytest.mark.parametrize("classic", [{"font": "divoom.ttf"}, {"size": 16}])
+@pytest.mark.parametrize("classic", [{"font": "divoom.ttf"}, {"size": 16}, {"static": True}])
 async def test_text_service_rejects_the_background_file_with_a_classic_field(hass, classic):
     assert await async_setup_component(hass, DOMAIN, {})
     entry, service = register_device(hass)
@@ -1353,6 +1360,17 @@ async def test_text_service_rejects_the_background_file_with_a_classic_field(has
     with pytest.raises(vol.Invalid):
         await hass.services.async_call(
             DOMAIN, "text", {CONF_DEVICE: device_slug(entry), "text": "Hi", "file": "ha16.gif", **classic}, blocking=True
+        )
+    service._device.show_text.assert_not_called()
+
+
+async def test_text_service_rejects_bold_without_static(hass):
+    assert await async_setup_component(hass, DOMAIN, {})
+    entry, service = register_device(hass)
+
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN, "text", {CONF_DEVICE: device_slug(entry), "text": "Hi", "bold": True}, blocking=True
         )
     service._device.show_text.assert_not_called()
 

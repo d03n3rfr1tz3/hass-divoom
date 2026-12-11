@@ -360,6 +360,14 @@
         "file": {
           "name": "Hintergrunddatei",
           "description": "Ein statisches oder animiertes Bild hinter dem Text, relativ zum konfigurierten Medienverzeichnis, anstelle der Hintergrundfarbe. Eine Animation läuft weiter, bis das Gerät eine andere Aktion als die Helligkeit erhält."
+        },
+        "static": {
+          "name": "Statisch",
+          "description": "Zeigt den Text stehend statt scrollend, umbrochen und zentriert in der größten Größe, die den Bildschirm des Geräts füllt. Ohne Schriftart wird die eingebaute Pixelschrift mit dünnen, 1 Pixel breiten Strichen verwendet. Mit Schriftart wird die angegebene Größe oder die größte passende Größe verwendet."
+        },
+        "bold": {
+          "name": "Fett",
+          "description": "Skaliert die Pixel der eingebauten Schrift zu Blöcken, statt die Striche 1 Pixel breit zu lassen. Nur für den statischen Text."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Gerätetext",
           "description": "Nur für die Geräte, die den Text selbst laufen lassen, und nicht zusammen mit dem klassischen Text."
+        },
+        "static": {
+          "name": "Statischer Text",
+          "description": "Zeigt den Text ohne Scrollen, auf allen Geräten. Nicht zusammen mit einer Hintergrunddatei."
         }
       }
     },

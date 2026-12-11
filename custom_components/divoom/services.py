@@ -21,6 +21,7 @@ from .notify import (
     PARAM_BACKGROUND,
     PARAM_BACKGROUND_COLOR,
     PARAM_BACKGROUNDMODE,
+    PARAM_BOLD,
     PARAM_BRIGHTNESS,
     PARAM_CALENDAR,
     PARAM_CLOCK,
@@ -41,6 +42,7 @@ from .notify import (
     PARAM_SIZE,
     PARAM_SLEEPMODE,
     PARAM_SPEED,
+    PARAM_STATIC,
     PARAM_STREAMMODE,
     PARAM_TEMP,
     PARAM_TEXT,
@@ -164,6 +166,8 @@ SERVICE_SCHEMAS = {
         vol.Optional(PARAM_FOREGROUND_COLOR): RGB,
         vol.Optional(PARAM_BACKGROUND_COLOR): RGB,
         vol.Optional(PARAM_FILE): cv.string,
+        vol.Optional(PARAM_STATIC): cv.boolean,
+        vol.Optional(PARAM_BOLD): cv.boolean,
     }),
     "design": vol.Schema({
         **TARGET_SCHEMA,
@@ -306,9 +310,12 @@ SERVICE_SCHEMAS = {
 }
 
 def _marquee_or_classic(value):
-    """The background file only goes with the text scrolled by the device."""
-    if PARAM_FILE in value and value.keys() & {PARAM_FONT, PARAM_SIZE}:
-        raise vol.Invalid("file does not go with font or size")
+    """The background file only goes with the text scrolled by the device,
+    and bold only with the static text."""
+    if PARAM_FILE in value and (value.keys() & {PARAM_FONT, PARAM_SIZE} or value.get(PARAM_STATIC)):
+        raise vol.Invalid("file does not go with font, size or static")
+    if value.get(PARAM_BOLD) and not value.get(PARAM_STATIC):
+        raise vol.Invalid("bold only goes with static")
     return value
 
 SERVICE_RULES = {

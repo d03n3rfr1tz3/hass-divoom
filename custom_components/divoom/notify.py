@@ -69,6 +69,8 @@ PARAM_PLAYER2 = 'player2'
 
 PARAM_FILE = 'file'
 PARAM_FONT = 'font'
+PARAM_STATIC = 'static'
+PARAM_BOLD = 'bold'
 
 PARAM_RAW = 'raw'
 
@@ -563,7 +565,8 @@ class DivoomNotificationService(BaseNotificationService):
                 time = data.get(PARAM_TIME)
                 speed = data.get(PARAM_SPEED)
                 color1, color2 = self._resolve_colors(data)
-                self._device.show_text(text, font_path, size=size, time=time, color1=color1, color2=color2, speed=speed, file=image_path)
+                still = {param: data[param] for param in (PARAM_STATIC, PARAM_BOLD) if data.get(param) is not None}
+                self._device.show_text(text, font_path, size=size, time=time, color1=color1, color2=color2, speed=speed, file=image_path, **still)
 
             elif mode == "timer":
                 value = data.get(PARAM_VALUE)
