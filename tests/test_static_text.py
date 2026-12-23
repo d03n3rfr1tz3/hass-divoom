@@ -2,6 +2,8 @@
 frames it sends."""
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from custom_components.divoom.devices import divoom as divoom_module
@@ -73,6 +75,7 @@ def test_text_too_long_is_cut_off():
 def test_lowercase_and_accents_fall_back_to_the_capitals():
     assert _rows(pixelfont.render("é", 16, WHITE, BLACK)) == _rows(pixelfont.render("E", 16, WHITE, BLACK))
     assert _rows(pixelfont.render("☃", 16, WHITE, BLACK)) == _rows(pixelfont.render("?", 16, WHITE, BLACK))
+    assert _rows(pixelfont.render("ß", 16, WHITE, BLACK)) == _rows(pixelfont.render("SS", 16, WHITE, BLACK))
 
 
 def test_font_fills_the_screen():
@@ -80,6 +83,13 @@ def test_font_fills_the_screen():
     rows = _rows(img)
     lit = [y for y, row in enumerate(rows) if "#" in row]
     assert lit[-1] - lit[0] >= 10
+
+
+def test_font_keeps_words_whole_when_a_smaller_size_fits_them():
+    arial = os.path.join(os.path.dirname(MARQUEE_FONT), "arial.ttf")
+    rows = _rows(pixelfont.render_font("HELLO", arial, None, 128, WHITE, BLACK))
+    lit = [y for y, row in enumerate(rows) if "#" in row]
+    assert len(lit) == lit[-1] - lit[0] + 1 # one line has no empty rows in between
 
 
 @pytest.mark.parametrize("device_cls", [Timebox, Pixoo, PixooMax, Aurabox])

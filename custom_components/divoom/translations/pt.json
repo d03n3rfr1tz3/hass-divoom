@@ -363,11 +363,11 @@
         },
         "static": {
           "name": "Estático",
-          "description": "Mostra o texto parado em vez de rolar, quebrado e centralizado no maior tamanho que preenche a tela do dispositivo. Sem fonte usa a fonte de pixels integrada com traços finos de 1 pixel. Com fonte usa o tamanho indicado ou o maior tamanho que couber."
+          "description": "Mostra o texto parado em vez de deslizar, com quebras de linha e centrado no maior tamanho que preenche o ecrã do dispositivo. Sem fonte, usa a fonte de pixéis integrada com traços finos de 1 píxel. Com fonte, usa o tamanho indicado ou o maior tamanho que couber."
         },
         "bold": {
           "name": "Negrito",
-          "description": "Amplia os pixels da fonte integrada em blocos em vez de manter os traços com 1 pixel. Apenas para o texto estático."
+          "description": "Amplia os pixéis da fonte integrada em blocos em vez de manter os traços com 1 píxel. Apenas para o texto estático."
         }
       },
       "sections": {
@@ -381,7 +381,7 @@
         },
         "static": {
           "name": "Texto estático",
-          "description": "Mostra o texto sem rolagem, em todos os dispositivos. Não junto com um arquivo de fundo."
+          "description": "Mostra o texto sem deslizar, em todos os dispositivos. Não em conjunto com um ficheiro de fundo."
         }
       }
     },

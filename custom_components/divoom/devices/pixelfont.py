@@ -5,7 +5,7 @@ screen of the device. Thin strokes connect the font pixels with 1 pixel wide
 lines, so the strokes stay 1 pixel wide at every scale. Bold strokes scale each
 font pixel into a square block instead."""
 
-import unicodedata
+import itertools, unicodedata
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -115,6 +115,7 @@ def _draw_char(drw, cells, left, top, scale, bold, fill):
 
 def render(text, screensize, color1, color2, bold=False, logger=None):
     """Draw text with the built-in font into an image of the screen size."""
+    text = str(text).upper() # the font only has capitals, ß becomes SS
     scale, gap, lines, fits = layout(text, screensize, bold)
     if not fits and logger is not None:
         logger.warning("text does not fit on the screen, cutting it off")
@@ -134,7 +135,8 @@ def render(text, screensize, color1, color2, bold=False, logger=None):
 
 def render_font(text, font, size, screensize, color1, color2):
     """Draw text with a TrueType or OpenType font into an image of the screen size,
-    at size or else at the largest size that fits."""
+    at size or else at the largest size that fits. Without size, words only break
+    across lines when no size fits them whole."""
     img = Image.new('RGB', (screensize, screensize), tuple(color2))
     drw = ImageDraw.Draw(img)
     drw.fontmode = "1"
@@ -143,16 +145,16 @@ def render_font(text, font, size, screensize, color1, color2):
         try: return ImageFont.truetype(font, fontSize)
         except OSError: return ImageFont.load_default(fontSize)
 
-    def measure(fnt):
-        lines = _wrap(text, lambda line: drw.textlength(line, font=fnt) <= screensize)
+    def measure(fnt, breakWords):
+        lines = _wrap(text, lambda line: drw.textlength(line, font=fnt) <= screensize, breakWords)
         boxes = [drw.textbbox((0, 0), line or " ", font=fnt) for line in lines]
         ascent, descent = fnt.getmetrics()
         return lines, boxes, ascent + descent
 
-    sizes = [int(size)] if size else range(screensize * 2, 3, -1)
-    for fontSize in sizes:
+    attempts = [(True, int(size))] if size else itertools.product((False, True), range(screensize * 2, 3, -1))
+    for breakWords, fontSize in attempts:
         fnt = load(fontSize)
-        lines, boxes, line_height = measure(fnt)
+        lines, boxes, line_height = measure(fnt, breakWords)
         top_off = min(box[1] for box in boxes)
         bottom = (len(lines) - 1) * line_height + max(box[3] for box in boxes)
         if bottom - top_off <= screensize and max(box[2] for box in boxes) <= screensize: break

@@ -697,8 +697,7 @@ Shows scrolling or static text, up to 255 characters. It comes in three variants
 
 * **Marquee:** The Pixoo, Pixoo Max, Backpack, Ditoo, Ditoo Mic, Timoo, Tivoo and Timebox Evo scroll the text on their own, like the LED editor of the phone app. The text keeps scrolling however long it is, over a background color or a background file.
 * **Classic:** The integration renders the text into an animation, with your choice of font, size and colors, on every device. Font can be any TrueType or OpenType font installed on the system or placed into the `fonts`-folder. The following fonts are included: `arcade.ttf`, `arial.ttf`, `divoom.ttf`, `impact.ttf` and `pixelpowerline.ttf`. Be aware, that a longer text or wide font might not fit into the device's frame limit and then scrolls in bigger steps. The MiniToo, Tiivoo 2 and FlowToo show text as a still image instead, and scroll it vertically if it does not fit the screen.
-
-* **Static:** With `static: true` the text stands still on every device. It is wrapped at spaces and centered, at the largest size that fills the screen of the device. Without a `font` it uses a built-in 3x5 pixel font, drawn with thin 1 pixel wide strokes at every size, or with `bold: true` with the font pixels scaled into blocks. With a `font` it uses `size` or the largest size that fits. Text that does not fit even at the smallest size gets cut off.
+* **Static:** With `static: true` the text stands still on every device, centered and as large as possible. It uses a built-in pixel font, unless you set a `font`. Text that does not fit gets cut off.
 
 The devices with marquee use it, unless one of the classic parameters `font` or `size` is given. All other devices always show the classic text. To keep the classic text on a device with marquee, set `size` to the screen size of the device, which is its default anyway.
 
@@ -709,8 +708,8 @@ The devices with marquee use it, unless one of the classic parameters `font` or 
 | `time`             |          | The time in milliseconds between each frame of the classic text or of the background file. For the classic text it overrides the speed and defaults to 50ms per frame. The background file defaults to the timing of the GIF, with at least 60ms per frame. |
 | `foreground_color` |          | The color of the text alone. Accepts an array of RGB color values. Defaults to the inverted background color, over a background file pixel by pixel. |
 | `background_color` |          | The color of the background alone. Accepts an array of RGB color values. Defaults to black. |
-| `font`             |          | Classic only. The font name or filename of the font that should be used. Defaults to a generic font. |
-| `size`             |          | Classic only. The font size in pixels. Defaults to the screen size of the device. |
+| `font`             |          | Classic and static only. The font name or filename of the font that should be used. Defaults to a generic font, or to the built-in pixel font for static text. |
+| `size`             |          | Classic and static only. The font size in pixels. Defaults to the screen size of the device. For static text it needs a `font` and defaults to the largest size that fits. |
 | `static`           |          | Shows the text standing still and filling the screen instead of scrolling. Defaults to `false`. |
 | `bold`             |          | Static only. Scales the pixels of the built-in font into blocks instead of keeping the strokes 1 pixel wide. Defaults to `false`. |
 | `file`             |          | Marquee only. A static or animated image behind the text, relative to the configured media_directory, in place of the background color. It is always shown in 16x16 with up to 127 colors over all its frames. An animation keeps streaming until the device gets another action than `brightness`, so it stops when the connection ends. |
