@@ -530,8 +530,8 @@
           "description": "The Divoom device to send this to."
         },
         "value": {
-          "name": "Start",
-          "description": "Controls the start/stop state."
+          "name": "Action",
+          "description": "Starts, pauses or resets the timer."
         }
       }
     },
@@ -1012,6 +1012,13 @@
         "pause": "Pause",
         "play": "Play",
         "next": "Next track"
+      }
+    },
+    "timer_value": {
+      "options": {
+        "pause": "Pause",
+        "start": "Start",
+        "reset": "Reset"
       }
     },
     "radio_value": {

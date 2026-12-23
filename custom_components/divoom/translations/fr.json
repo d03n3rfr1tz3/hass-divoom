@@ -530,8 +530,8 @@
           "description": "L'appareil Divoom auquel envoyer cette action."
         },
         "value": {
-          "name": "Démarrer",
-          "description": "Contrôle l'état marche/arrêt."
+          "name": "Action",
+          "description": "Démarre, met en pause ou réinitialise le chronomètre."
         }
       }
     },
@@ -1012,6 +1012,13 @@
         "pause": "Pause",
         "play": "Lecture",
         "next": "Piste suivante"
+      }
+    },
+    "timer_value": {
+      "options": {
+        "pause": "Pause",
+        "start": "Démarrer",
+        "reset": "Réinitialiser"
       }
     },
     "radio_value": {

@@ -530,8 +530,8 @@
           "description": "Il dispositivo Divoom a cui inviare questa azione."
         },
         "value": {
-          "name": "Avvia",
-          "description": "Controlla lo stato di avvio/arresto."
+          "name": "Azione",
+          "description": "Avvia, mette in pausa o azzera il cronometro."
         }
       }
     },
@@ -1012,6 +1012,13 @@
         "pause": "Pausa",
         "play": "Riproduci",
         "next": "Traccia successiva"
+      }
+    },
+    "timer_value": {
+      "options": {
+        "pause": "Pausa",
+        "start": "Avvia",
+        "reset": "Azzera"
       }
     },
     "radio_value": {

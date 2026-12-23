@@ -112,6 +112,7 @@ FREQUENCY = vol.All(vol.Coerce(float), vol.Range(min=64, max=108))
 KEYBOARD_VALUES = ["previous", "toggle", "next"]
 PLAYSTATE_VALUES = ["previous", "pause", "play", "next"]
 RADIO_VALUES = ["bluetooth", "fm", "linein", "sdcard", "usb"]
+TIMER_VALUES = ["pause", "start", "reset"]
 GAMECONTROL_VALUES = ["go", "left", "right", "up", "down", "ok"]
 TEMPERATURE_UNITS = ["°C", "°F"]
 
@@ -200,7 +201,8 @@ SERVICE_SCHEMAS = {
     }),
     "timer": vol.Schema({
         **TARGET_SCHEMA,
-        vol.Required(PARAM_VALUE): cv.boolean,
+        # cv.boolean would turn 2 (= reset) into true
+        vol.Required(PARAM_VALUE): vol.Any(vol.In(TIMER_VALUES), vol.All(vol.Coerce(int), 2), cv.boolean),
     }),
     "memorial": vol.Schema({
         **TARGET_SCHEMA,

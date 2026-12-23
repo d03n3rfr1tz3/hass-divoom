@@ -368,9 +368,14 @@ timer:
         text:
     value:
       required: true
-      example: true
+      example: start
       selector:
-        boolean:
+        select:
+          translation_key: timer_value
+          options:
+            - pause
+            - start
+            - reset
     disconnect_after: *disconnect_after
 
 memorial:

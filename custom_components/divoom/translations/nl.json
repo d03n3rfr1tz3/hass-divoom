@@ -530,8 +530,8 @@
           "description": "Het Divoom-apparaat waarnaar dit wordt gestuurd."
         },
         "value": {
-          "name": "Starten",
-          "description": "Regelt de start/stop-status."
+          "name": "Actie",
+          "description": "Start, pauzeert of reset de stopwatch."
         }
       }
     },
@@ -1012,6 +1012,13 @@
         "pause": "Pauze",
         "play": "Afspelen",
         "next": "Volgend nummer"
+      }
+    },
+    "timer_value": {
+      "options": {
+        "pause": "Pauze",
+        "start": "Starten",
+        "reset": "Resetten"
       }
     },
     "radio_value": {

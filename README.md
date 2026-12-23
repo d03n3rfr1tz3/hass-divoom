@@ -737,13 +737,13 @@ Shows the timer tool.
 
 | Parameter | Required | Description |
 | ---       | :---:    | --- |
-| `value`   | ✔        | Controls the start/stop state. <br/> `false` = stop, `true` = start |
+| `value`   | ✔        | Starts, pauses or resets the timer. <br/> `pause`, `start`, `reset` <br/> `false` or `0` for pause, `true` or `1` for start and `2` for reset are accepted as well. |
 
 ```yaml
 action: divoom.timer
 data:
   device: YOUR_DIVOOM_DEVICE
-  value: true
+  value: 'start'
 ```
 
 #### MODE visualization

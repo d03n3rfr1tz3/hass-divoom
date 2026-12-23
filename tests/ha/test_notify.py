@@ -265,14 +265,20 @@ def test_send_message_raw_mode_without_raw_logs_and_returns_false():
     service._device.send_command.assert_not_called()
 
 
-def test_send_message_connect_mode_does_not_reconnect_first():
+def test_send_message_connect_mode_checks_the_connection():
     service = make_mocked_service()
 
     result = service.send_message(data={PARAM_MODE: "connect"})
 
     assert result is True
-    service._device.connect.assert_called_once_with()
-    service._device.reconnect.assert_not_called()
+    service._device.reconnect.assert_called_once_with(skipPing=False)
+
+
+def test_send_message_connect_mode_fails_without_a_connection():
+    service = make_mocked_service()
+    service._device.reconnect.return_value = False
+
+    assert service.send_message(data={PARAM_MODE: "connect"}) is False
 
 
 def test_send_message_disconnect_mode_does_not_reconnect_first():

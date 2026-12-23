@@ -42,6 +42,15 @@ def _sdp_rfcomm_channel(data):
     except ValueError:
         return None
 
+def split_time(value, limit):
+    """Splits a time like "07:30" into its numbers. YAML reads an unquoted 7:30 as the number 450,
+    from the limit on such a number has three parts."""
+    if ":" in str(value): return [int(part) for part in str(value).split(":")]
+
+    value = int(value)
+    if value < limit: return [value // 60, value % 60]
+    return [value // 3600, value // 60 % 60, value % 60]
+
 class DivoomUnsupportedError(Exception):
     """Raised when a device cannot do what a mode asks of it."""
 
@@ -89,6 +98,12 @@ class Divoom:
         "set game": 0xa0,
         "set design": 0xbd,
         "set user gif": 0x8c,
+    }
+
+    TIMER_STATES = {
+        "pause": 0,
+        "start": 1,
+        "reset": 2,
     }
 
     SOURCES = {
@@ -760,8 +775,7 @@ class Divoom:
         args += (0x01 if time != None else 0x00).to_bytes(1, byteorder='big')
 
         if time != None:
-            args += int(time[0:2]).to_bytes(1, byteorder='big')
-            args += int(time[3:5]).to_bytes(1, byteorder='big')
+            args += bytes(split_time(time, 24 * 60)[:2])
         else:
             args += [0x00, 0x00]
         if weekdays != None:
@@ -831,9 +845,7 @@ class Divoom:
         args = [0x03]
         args += (0x01 if value == True or value == 1 else 0x00).to_bytes(1, byteorder='big')
         if countdown != None:
-            countdown = countdown[-5:] # the optional leading "hh:" is not used
-            args += int(countdown[0:2]).to_bytes(1, byteorder='big')
-            args += int(countdown[3:5]).to_bytes(1, byteorder='big')
+            args += bytes(split_time(countdown, 100 * 60)[-2:]) # the optional leading "hh:" is not used
         else:
             args += [0x00, 0x00]
         return self.send_command("set tool", args)
@@ -1214,7 +1226,7 @@ class Divoom:
     def show_timer(self, value=None):
         """Show timer tool on the Divoom device"""
         if value == None: value = 2
-        if isinstance(value, str): value = int(value)
+        if isinstance(value, str): value = int(self.TIMER_STATES.get(value, value))
 
         args = [0x00]
         args += value.to_bytes(1, byteorder='big')

@@ -363,12 +363,12 @@ class DivoomNotificationService(BaseNotificationService):
         disconnect_after = data.get(PARAM_DISCONNECT_AFTER) is True and mode not in ("connect", "disconnect")
         with self._mode_connection(disconnect_after):
             if mode != "brightness": self._device.stop_background()
-            if mode != "connect" and mode != "disconnect":
+            if mode != "disconnect":
                 skipPing = True if mode == "gamecontrol" or mode == "raw" else False
                 if not self._device.reconnect(skipPing=skipPing): return False
 
             if mode == "connect":
-                self._device.connect()
+                pass # done by the reconnect above
 
             elif mode == "disconnect":
                 self._device.disconnect()

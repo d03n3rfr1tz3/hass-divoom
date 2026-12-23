@@ -530,8 +530,8 @@
           "description": "Urządzenie Divoom, do którego ma zostać wysłane polecenie."
         },
         "value": {
-          "name": "Start",
-          "description": "Steruje stanem start/stop."
+          "name": "Akcja",
+          "description": "Uruchamia, wstrzymuje lub zeruje stoper."
         }
       }
     },
@@ -1012,6 +1012,13 @@
         "pause": "Pauza",
         "play": "Odtwarzaj",
         "next": "Następny utwór"
+      }
+    },
+    "timer_value": {
+      "options": {
+        "pause": "Pauza",
+        "start": "Start",
+        "reset": "Wyzeruj"
       }
     },
     "radio_value": {

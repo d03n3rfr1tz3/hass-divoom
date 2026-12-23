@@ -2,7 +2,7 @@
 
 import errno
 
-from .divoom import Divoom
+from .divoom import Divoom, split_time
 
 class Aurabox(Divoom):
     """Class Aurabox encapsulates the Aurabox Bluetooth communication."""
@@ -93,8 +93,7 @@ class Aurabox(Divoom):
 
         args = []
         if time != None:
-            args += int(time[0:2]).to_bytes(1, byteorder='big')
-            args += int(time[3:5]).to_bytes(1, byteorder='big')
+            args += bytes(split_time(time, 24 * 60)[:2])
         else:
             args += [0x00, 0x00]
         args += [0x01]

@@ -530,8 +530,8 @@
           "description": "El dispositivo Divoom al que se envía esta acción."
         },
         "value": {
-          "name": "Iniciar",
-          "description": "Controla el estado de inicio/parada."
+          "name": "Acción",
+          "description": "Inicia, pausa o restablece el cronómetro."
         }
       }
     },
@@ -1012,6 +1012,13 @@
         "pause": "Pausa",
         "play": "Reproducir",
         "next": "Pista siguiente"
+      }
+    },
+    "timer_value": {
+      "options": {
+        "pause": "Pausa",
+        "start": "Iniciar",
+        "reset": "Restablecer"
       }
     },
     "radio_value": {

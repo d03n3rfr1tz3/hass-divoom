@@ -442,6 +442,8 @@ DISPATCH_CASES = [
         "show_countdown", (), {"value": True, "countdown": "00:01:30"},
     ),
     ("timer", {"value": True}, {"value": True}, "show_timer", (), {"value": True}),
+    ("timer", {"value": "reset"}, {"value": "reset"}, "show_timer", (), {"value": "reset"}),
+    ("timer", {"value": 2}, {"value": 2}, "show_timer", (), {"value": 2}),
     (
         "memorial",
         {"number": 0, "value": "2000-12-31 00:00:00", "text": "Happy New Year!"},
@@ -523,7 +525,7 @@ DISPATCH_CASES = [
         {"raw": [0x74, 0x64]}, {"raw": [0x74, 0x64]},
         "send_raw", ([0x74, 0x64],), {},
     ),
-    ("connect", {}, {}, "connect", (), {}),
+    ("connect", {}, {}, "reconnect", (), {"skipPing": False}),
     ("disconnect", {}, {}, "disconnect", (), {}),
 ]
 
@@ -880,6 +882,8 @@ def test_alarm_accepts_both_time_formats(time_value):
         ("01:30", [1, 30]),  # mm:ss, as documented in the README
         ("00:01:30", [1, 30]),  # hh:mm:ss, as the time: selector emits it
         ("01:30:00", [30, 0]),  # the hours are dropped
+        ("5:00", [5, 0]),
+        ("90:00", [90, 0]),
     ],
 )
 def test_countdown_reads_minutes_and_seconds_from_the_end(countdown_value, expected):
@@ -892,6 +896,76 @@ def test_countdown_reads_minutes_and_seconds_from_the_end(countdown_value, expec
 
     args = device.send_command.call_args.args[1]
     assert args[2:4] == expected
+
+
+@pytest.mark.parametrize("cls", [Pixoo, Aurabox, TimeboxMini])
+@pytest.mark.parametrize(
+    "written,expected",
+    [
+        ("07:30", [7, 30]),
+        ("'7:30'", [7, 30]),
+        ("7:30", [7, 30]),
+        ("10:00", [10, 0]),
+        ("18:00", [18, 0]),
+        ("23:59", [23, 59]),
+        ("1:00:00", [1, 0]),
+        ("18:05:30", [18, 5]),
+        ("'18:05:30'", [18, 5]),
+    ],
+)
+def test_alarm_time_survives_yaml(cls, written, expected):
+    """YAML reads an unquoted time without a leading zero as a base 60 number."""
+    device = cls(mac="11:22:33:44:55:66")
+    device.send_command = Mock()
+    value = parse_yaml("value: " + written)["value"]
+    data = SERVICE_SCHEMAS["alarm"]({"device": "x", "value": value})
+
+    device.show_alarm(number=0, time=data["value"])
+    device.show_alarm(number=0, time=value)  # the notify path has no schema
+
+    offset = 2 if cls is Pixoo else 0
+    for sent in device.send_command.call_args_list:
+        assert list(sent.args[1][offset:offset + 2]) == expected
+
+
+@pytest.mark.parametrize(
+    "written,expected",
+    [
+        ("00:30", [0, 30]),
+        ("5:00", [5, 0]),
+        ("20:00", [20, 0]),
+        ("90:00", [90, 0]),
+        ("2:01:30", [1, 30]),
+    ],
+)
+def test_countdown_survives_yaml(written, expected):
+    device = Pixoo(mac="11:22:33:44:55:66")
+    device.send_command = Mock()
+    value = parse_yaml("value: " + written)["value"]
+    data = SERVICE_SCHEMAS["countdown"]({"device": "x", "value": True, "countdown": value})
+
+    device.show_countdown(value=True, countdown=data["countdown"])
+
+    assert list(device.send_command.call_args.args[1][2:4]) == expected
+
+
+@pytest.mark.parametrize("cls", [Pixoo, TimeboxMini])
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ("pause", 0), ("start", 1), ("reset", 2),
+        (0, 0), (1, 1), (2, 2), ("0", 0), ("1", 1), ("2", 2),
+        (False, 0), (True, 1), ("false", 0), ("true", 1), ("on", 1),
+    ],
+)
+def test_timer_values(cls, value, expected):
+    device = cls(mac="11:22:33:44:55:66")
+    device.send_command = Mock()
+    data = SERVICE_SCHEMAS["timer"]({"device": "x", "value": value})
+
+    device.show_timer(value=data["value"])
+
+    assert device.send_command.call_args.args[1][1] == expected
 
 
 @pytest.mark.parametrize(
@@ -911,15 +985,14 @@ def test_keyboard_aliases_match_numbers(alias, number):
     assert by_alias.send_command.call_args == by_number.send_command.call_args
 
 
-@pytest.mark.parametrize("mode", ["connect", "disconnect"])
-async def test_connect_and_disconnect_services_skip_the_reconnect(hass, mode):
-    """call_mode reconnects before every mode but these two - reconnecting
-    first would make disconnect open the socket it is about to close."""
+async def test_disconnect_service_skips_the_reconnect(hass):
+    """call_mode reconnects before every other mode - reconnecting first
+    would make disconnect open the socket it is about to close."""
     assert await async_setup_component(hass, DOMAIN, {})
     entry, service = register_device(hass)
 
     await hass.services.async_call(
-        DOMAIN, mode, {CONF_DEVICE: device_slug(entry)}, blocking=True
+        DOMAIN, "disconnect", {CONF_DEVICE: device_slug(entry)}, blocking=True
     )
 
     service._device.reconnect.assert_not_called()

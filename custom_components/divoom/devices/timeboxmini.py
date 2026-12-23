@@ -2,7 +2,7 @@
 
 import errno
 
-from .divoom import Divoom
+from .divoom import Divoom, split_time
 
 class TimeboxMini(Divoom):
     """Class TimeboxMini encapsulates the Timebox Mini Bluetooth communication."""
@@ -72,8 +72,7 @@ class TimeboxMini(Divoom):
 
         args = []
         if time != None:
-            args += int(time[0:2]).to_bytes(1, byteorder='big')
-            args += int(time[3:5]).to_bytes(1, byteorder='big')
+            args += bytes(split_time(time, 24 * 60)[:2])
         else:
             args += [0x00, 0x00]
         args += [0x01]
@@ -163,7 +162,7 @@ class TimeboxMini(Divoom):
     def show_timer(self, value=None):
         """Show timer tool on the Divoom device"""
         if value == None: value = 2
-        if isinstance(value, str): value = int(value)
+        if isinstance(value, str): value = int(self.TIMER_STATES.get(value, value))
 
         args = [0x06]
         args += value.to_bytes(1, byteorder='big')

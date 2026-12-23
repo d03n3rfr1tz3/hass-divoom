@@ -530,8 +530,8 @@
           "description": "Zařízení Divoom, kterému se má příkaz odeslat."
         },
         "value": {
-          "name": "Spustit",
-          "description": "Řídí stav spuštění/zastavení."
+          "name": "Akce",
+          "description": "Spustí, pozastaví nebo vynuluje stopky."
         }
       }
     },
@@ -1012,6 +1012,13 @@
         "pause": "Pozastavit",
         "play": "Přehrát",
         "next": "Další skladba"
+      }
+    },
+    "timer_value": {
+      "options": {
+        "pause": "Pozastavit",
+        "start": "Spustit",
+        "reset": "Vynulovat"
       }
     },
     "radio_value": {

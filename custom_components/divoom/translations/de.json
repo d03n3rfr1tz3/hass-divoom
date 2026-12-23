@@ -530,8 +530,8 @@
           "description": "Das Divoom-Gerät, an das gesendet werden soll."
         },
         "value": {
-          "name": "Starten",
-          "description": "Steuert den Start/Stopp-Zustand."
+          "name": "Aktion",
+          "description": "Startet, pausiert oder setzt die Stoppuhr zurück."
         }
       }
     },
@@ -1012,6 +1012,13 @@
         "pause": "Pause",
         "play": "Wiedergabe",
         "next": "Nächster Titel"
+      }
+    },
+    "timer_value": {
+      "options": {
+        "pause": "Pause",
+        "start": "Starten",
+        "reset": "Zurücksetzen"
       }
     },
     "radio_value": {
