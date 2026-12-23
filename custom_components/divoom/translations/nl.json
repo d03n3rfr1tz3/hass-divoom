@@ -360,6 +360,14 @@
         "file": {
           "name": "Achtergrondbestand",
           "description": "Een statische of geanimeerde afbeelding achter de tekst, relatief ten opzichte van de ingestelde mediamap, in plaats van de achtergrondkleur. Een animatie blijft streamen totdat het apparaat een andere actie dan de helderheid krijgt."
+        },
+        "static": {
+          "name": "Statisch",
+          "description": "Toont de tekst stilstaand in plaats van scrollend, afgebroken en gecentreerd op de grootste grootte die het scherm van het apparaat vult. Zonder lettertype wordt het ingebouwde pixellettertype met dunne lijnen van 1 pixel gebruikt. Met een lettertype wordt de opgegeven grootte of de grootste passende grootte gebruikt."
+        },
+        "bold": {
+          "name": "Vet",
+          "description": "Schaalt de pixels van het ingebouwde lettertype op tot blokken in plaats van de lijnen 1 pixel breed te houden. Alleen voor de statische tekst."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Apparaattekst",
           "description": "Alleen voor de apparaten die de tekst zelf laten schuiven, en niet samen met de klassieke tekst."
+        },
+        "static": {
+          "name": "Statische tekst",
+          "description": "Toont de tekst zonder scrollen, op alle apparaten. Niet samen met een achtergrondbestand."
         }
       }
     },

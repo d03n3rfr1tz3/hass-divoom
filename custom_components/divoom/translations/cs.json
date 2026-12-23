@@ -360,6 +360,14 @@
         "file": {
           "name": "Soubor pozadí",
           "description": "Statický nebo animovaný obrázek za textem, relativně k nastavenému adresáři médií, místo barvy pozadí. Animace běží dál, dokud zařízení nedostane jinou akci než jas."
+        },
+        "static": {
+          "name": "Statický",
+          "description": "Zobrazí text bez posouvání, zalomený a vycentrovaný v největší velikosti, která vyplní obrazovku zařízení. Bez písma použije vestavěné pixelové písmo s tenkými tahy širokými 1 pixel. S písmem použije zadanou velikost nebo největší velikost, která se vejde."
+        },
+        "bold": {
+          "name": "Tučné",
+          "description": "Zvětší pixely vestavěného písma do bloků místo toho, aby tahy zůstaly široké 1 pixel. Jen pro statický text."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Text zařízení",
           "description": "Jen pro zařízení, která posouvají text sama, a ne společně s klasickým textem."
+        },
+        "static": {
+          "name": "Statický text",
+          "description": "Zobrazí text bez posouvání, na všech zařízeních. Ne společně se souborem pozadí."
         }
       }
     },

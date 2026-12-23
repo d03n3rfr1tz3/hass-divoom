@@ -360,6 +360,14 @@
         "file": {
           "name": "Fichier d'arrière-plan",
           "description": "Une image statique ou animée derrière le texte, relative au répertoire multimédia configuré, à la place de la couleur d'arrière-plan. Une animation continue d'être diffusée jusqu'à ce que l'appareil reçoive une autre action que la luminosité."
+        },
+        "static": {
+          "name": "Statique",
+          "description": "Affiche le texte immobile au lieu de le faire défiler, renvoyé à la ligne et centré à la plus grande taille qui remplit l'écran de l'appareil. Sans police, utilise la police pixel intégrée aux traits fins de 1 pixel. Avec une police, utilise la taille indiquée ou la plus grande taille qui tient."
+        },
+        "bold": {
+          "name": "Gras",
+          "description": "Agrandit les pixels de la police intégrée en blocs au lieu de garder des traits de 1 pixel. Uniquement pour le texte statique."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Texte de l'appareil",
           "description": "Uniquement pour les appareils qui font défiler le texte eux-mêmes, et pas avec le texte classique."
+        },
+        "static": {
+          "name": "Texte statique",
+          "description": "Affiche le texte sans défilement, sur tous les appareils. Pas avec un fichier d'arrière-plan."
         }
       }
     },

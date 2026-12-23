@@ -360,6 +360,14 @@
         "file": {
           "name": "Archivo de fondo",
           "description": "Una imagen estática o animada detrás del texto, relativa al directorio multimedia configurado, en lugar del color de fondo. Una animación sigue transmitiéndose hasta que el dispositivo recibe otra acción que no sea el brillo."
+        },
+        "static": {
+          "name": "Estático",
+          "description": "Muestra el texto quieto en lugar de desplazarse, ajustado y centrado al mayor tamaño que llena la pantalla del dispositivo. Sin fuente usa la fuente de píxeles integrada con trazos finos de 1 píxel. Con fuente usa el tamaño indicado o el mayor tamaño que quepa."
+        },
+        "bold": {
+          "name": "Negrita",
+          "description": "Escala los píxeles de la fuente integrada en bloques en lugar de mantener los trazos de 1 píxel. Solo para el texto estático."
         }
       },
       "sections": {
@@ -370,6 +378,10 @@
         "marquee": {
           "name": "Texto del dispositivo",
           "description": "Solo para los dispositivos que desplazan el texto por sí mismos, y no junto con el texto clásico."
+        },
+        "static": {
+          "name": "Texto estático",
+          "description": "Muestra el texto sin desplazamiento, en todos los dispositivos. No junto con un archivo de fondo."
         }
       }
     },

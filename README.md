@@ -693,10 +693,12 @@ data:
 ```
 
 #### MODE text
-Shows scrolling text, up to 255 characters. It comes in two variants:
+Shows scrolling or static text, up to 255 characters. It comes in three variants:
 
 * **Marquee:** The Pixoo, Pixoo Max, Backpack, Ditoo, Ditoo Mic, Timoo, Tivoo and Timebox Evo scroll the text on their own, like the LED editor of the phone app. The text keeps scrolling however long it is, over a background color or a background file.
 * **Classic:** The integration renders the text into an animation, with your choice of font, size and colors, on every device. Font can be any TrueType or OpenType font installed on the system or placed into the `fonts`-folder. The following fonts are included: `arcade.ttf`, `arial.ttf`, `divoom.ttf`, `impact.ttf` and `pixelpowerline.ttf`. Be aware, that a longer text or wide font might not fit into the device's frame limit and then scrolls in bigger steps. The MiniToo, Tiivoo 2 and FlowToo show text as a still image instead, and scroll it vertically if it does not fit the screen.
+
+* **Static:** With `static: true` the text stands still on every device. It is wrapped at spaces and centered, at the largest size that fills the screen of the device. Without a `font` it uses a built-in 3x5 pixel font, drawn with thin 1 pixel wide strokes at every size, or with `bold: true` with the font pixels scaled into blocks. With a `font` it uses `size` or the largest size that fits. Text that does not fit even at the smallest size gets cut off.
 
 The devices with marquee use it, unless one of the classic parameters `font` or `size` is given. All other devices always show the classic text. To keep the classic text on a device with marquee, set `size` to the screen size of the device, which is its default anyway.
 
@@ -709,9 +711,11 @@ The devices with marquee use it, unless one of the classic parameters `font` or 
 | `background_color` |          | The color of the background alone. Accepts an array of RGB color values. Defaults to black. |
 | `font`             |          | Classic only. The font name or filename of the font that should be used. Defaults to a generic font. |
 | `size`             |          | Classic only. The font size in pixels. Defaults to the screen size of the device. |
+| `static`           |          | Shows the text standing still and filling the screen instead of scrolling. Defaults to `false`. |
+| `bold`             |          | Static only. Scales the pixels of the built-in font into blocks instead of keeping the strokes 1 pixel wide. Defaults to `false`. |
 | `file`             |          | Marquee only. A static or animated image behind the text, relative to the configured media_directory, in place of the background color. It is always shown in 16x16 with up to 127 colors over all its frames. An animation keeps streaming until the device gets another action than `brightness`, so it stops when the connection ends. |
 
-`file` does not go together with a classic parameter, the action rejects that. The notify service shows the classic text then and ignores the `file`, as it does on devices without marquee. The UI only shows `file` with a device with marquee configured.
+`file` does not go together with a classic parameter or `static`, the action rejects that, and neither does `bold` without `static`. The notify service shows the classic text then and ignores the `file`, as it does on devices without marquee. The UI only shows `file` with a device with marquee configured.
 
 ```yaml
 action: divoom.text
@@ -730,6 +734,14 @@ data:
   font: 'divoom.ttf'
   foreground_color: [250, 0, 0]
   background_color: [0, 0, 0]
+```
+
+```yaml
+action: divoom.text
+data:
+  device: YOUR_DIVOOM_DEVICE
+  text: '45.5'
+  static: true
 ```
 
 #### MODE timer

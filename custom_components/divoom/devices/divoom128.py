@@ -320,9 +320,14 @@ class Divoom128(Divoom):
             if slot != None: slots[index] = int(slot)
         return self.send_json({"Command": "WhiteNoise/Set", "EndStatus": 0, "OnOff": 1 if value == True or value == 1 else 0, "Time": int(sleeptime), "Volume": slots})
 
-    def show_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None, file=None):
+    def show_text(self, text, font, size=None, time=None, color1=None, color2=None, speed=None, file=None, static=None, bold=None):
         """Render wrapped, centered text into a 128x128 frame and show it. Text
-        taller than the screen scrolls up from the bottom instead."""
+        taller than the screen scrolls up from the bottom instead. Static text
+        stands still and fills the screen."""
+        if static:
+            if file is not None:
+                self.logger.warning("{0}: the static text has no background file, ignoring it".format(self.type))
+            return self.send_media([self.render_static_text(text, font, size=size, color1=color1, color2=color2, bold=bold)], speed=1000)
         if file is not None:
             self.logger.warning("{0}: the text has no background file, ignoring it".format(self.type))
         if color1 is None or len(color1) < 3: color1 = self.invert_color(color2)
