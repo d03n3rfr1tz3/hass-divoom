@@ -593,7 +593,7 @@ class Divoom:
                 if needsResize:
                     new_frame = new_frame.resize(frameSize, Image.Resampling.NEAREST)
 
-                duration = img.info['duration'] if 'duration' in img.info else None
+                duration = int(img.info['duration']) if 'duration' in img.info else None
                 picture_frames.append([new_frame, duration])
                 img.seek(img.tell() + 1)
         except EOFError:
@@ -1250,7 +1250,7 @@ class Divoom:
         if isinstance(value, str): value = int(value)
 
         args = []
-        args += int(value * 15 / 100).to_bytes(1, byteorder='big')
+        args += int(value * 15 / 100 + 0.5).to_bytes(1, byteorder='big')
         return self.send_command("set volume", args, skipRead=True)
 
     def send_weather(self, value=None, weather=None, unit=None):

@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import os
 import random
+from unittest.mock import Mock
 
 import pytest
 from PIL import Image
 
 from custom_components.divoom.devices.aurabox import Aurabox
+from custom_components.divoom.devices.backpack import Backpack
 from custom_components.divoom.devices.ditoo import Ditoo
 from custom_components.divoom.devices.divoom128 import Divoom128
 from custom_components.divoom.devices.minitoo import MiniToo
@@ -80,6 +82,18 @@ def test_process_image_thins_long_animation_evenly(tmp_path):
     # AA <length LE16> <time LE16> <palette flag> <color count> <r g b> ...
     assert [tuple(payload[7:10]) for payload, _ in frames] == [
         solid_color(i * count // frame_count) for i in range(frame_count)]
+
+
+def test_process_image_reads_an_animated_png(tmp_path):
+    """Pillow reports the frame duration of an animated PNG as a float."""
+    images = [Image.new("RGB", (16, 16), solid_color(i)) for i in range(3)]
+    path = str(tmp_path / "animated.png")
+    images[0].save(path, save_all=True, append_images=images[1:], duration=100, loop=0)
+
+    frames, frame_count = make_pixoo().process_image(path)
+
+    assert frame_count == 3
+    assert _time_codes(frames) == [100, 100, 100]
 
 
 def test_process_image_thins_animation_over_the_chunk_index(tmp_path):
@@ -255,6 +269,32 @@ def test_send_weather_fahrenheit_sends_set_temp_type_one():
     temp_type_message = recorder.sent_messages[1]
     assert temp_type_message[3] == 0x2b
     assert temp_type_message[4] == 0x01
+
+
+def _sent_args(device, call):
+    """The arguments of the single command sent by call."""
+    device.send_command = Mock()
+    call(device)
+    return list(device.send_command.call_args.args[1])
+
+
+@pytest.mark.parametrize("device_cls", [Pixoo, PixooMax, Backpack])
+@pytest.mark.parametrize(("volume", "expected"), [(None, 1), (0, 0), ("0", 0), (1, 1), (75, 1), ("75", 1)])
+def test_alarm_volume_only_switches_the_sound(device_cls, volume, expected):
+    device = device_cls(mac="11:22:33:44:55:66")
+    assert _sent_args(device, lambda d: d.show_alarm(number=0, time="07:30", volume=volume))[-1] == expected
+
+
+@pytest.mark.parametrize(("alarm_mode", "expected"), [(None, 1), (0, 0), (3, 3), ("3", 3)])
+def test_aurabox_alarm_sends_the_alarm_mode(alarm_mode, expected):
+    device = Aurabox(mac="11:22:33:44:55:66")
+    assert _sent_args(device, lambda d: d.show_alarm(time="07:30", alarmMode=alarm_mode)) == [7, 30, expected, 0xff]
+
+
+@pytest.mark.parametrize(("volume", "expected"), [(None, 0), (0, 0), (10, 2), (30, 5), (50, 8), ("60", 9), (99, 15), (100, 15)])
+def test_volume_is_rounded_to_the_nearest_step(volume, expected):
+    device = Ditoo(mac="11:22:33:44:55:66")
+    assert _sent_args(device, lambda d: d.send_volume(volume)) == [expected]
 
 
 def test_show_clock_string_clock_matches_int_clock():

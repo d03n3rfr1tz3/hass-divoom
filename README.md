@@ -261,7 +261,7 @@ Sets an alarm. You might have to experiment with the options your Divoom device 
 | `alarmmode`   |          | The alarm mode. Look into your phone app for what is supported by your Divoom device. |
 | `triggermode` |          | The trigger mode. Look into your phone app for what is supported by your Divoom device. |
 | `frequency`   |          | The radio frequency to set. |
-| `volume`      |          | The volume of the alarm. |
+| `volume`      |          | The volume of the alarm. The Pixoo, Pixoo Max and Backpack only know `0` for sound off, any other value turns the sound on. |
 
 ```yaml
 action: divoom.alarm
@@ -785,7 +785,7 @@ Sets the weather.
 | ---       | :---:    | --- |
 | `value`   | ✔        | The temperature in degree, optionally including the temperature type for celsius or fahrenheit as `°C` or `°F`. |
 | `unit`    |          | The temperature type for celsius or fahrenheit as `°C` or `°F`. Takes precedence over the type given in `value`. Without any type the device keeps its current one. |
-| `weather` |          | The actual type of the weather. <br/> `1` = clear, `3` = cloudy sky, `5` = thunderstorm, `6` = rain, `8` = snow, `9` = fog. <br/> The Home Assistant weather states (`sunny`, `rainy`, `partlycloudy`, ...) are accepted as well. |
+| `weather` |          | The actual type of the weather. <br/> `1` = clear, `2` = few clouds, `3` = scattered clouds, `4` = overcast, `5` = shower, `6` = rain, `7` = thunderstorm, `8` = snow, `9` = fog. <br/> `10` to `18` are the same at night. <br/> The Home Assistant weather states (`sunny`, `rainy`, `partlycloudy`, ...) are accepted as well. |
 
 ```yaml
 action: divoom.weather

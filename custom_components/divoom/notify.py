@@ -109,14 +109,14 @@ VALID_MODES = [
 ]
 
 WEATHER_MODES = {
-    'clear-night': 1, 
-    'cloudy': 3, 
+    'clear-night': 10, 
+    'cloudy': 4, 
     'exceptional': 3, 
     'fog': 9, 
     'hail': 6, 
-    'lightning': 5, 
-    'lightning-rainy': 5, 
-    'partlycloudy': 3, 
+    'lightning': 7, 
+    'lightning-rainy': 7, 
+    'partlycloudy': 2, 
     'pouring': 6, 
     'rainy': 6, 
     'snowy': 8, 

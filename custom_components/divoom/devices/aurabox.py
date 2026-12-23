@@ -90,13 +90,15 @@ class Aurabox(Divoom):
 
     def show_alarm(self, number=None, time=None, weekdays=None, alarmMode=None, triggerMode=None, frequency=None, volume=None):
         """Show alarm tool on the Divoom device"""
+        if alarmMode == None: alarmMode = 1
+        if isinstance(alarmMode, str): alarmMode = int(alarmMode)
 
         args = []
         if time != None:
             args += bytes(split_time(time, 24 * 60)[:2])
         else:
             args += [0x00, 0x00]
-        args += [0x01]
+        args += alarmMode.to_bytes(1, byteorder='big')
         args += (0xff if time != None else 0x00).to_bytes(1, byteorder='big')
 
         return self.send_command("set alarm", args)

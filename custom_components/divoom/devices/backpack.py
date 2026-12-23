@@ -15,7 +15,7 @@ class Backpack(Divoom):
         Divoom.__init__(self, adapter, host, mac, port, escapePayload, logger)
         
     def show_alarm(self, number=None, time=None, weekdays=None, alarmMode=None, triggerMode=None, frequency=None, volume=None):
-        Divoom.show_alarm(self, number=number, time=time, weekdays=weekdays, alarmMode=0, triggerMode=0, frequency=0, volume=1)
+        Divoom.show_alarm(self, number=number, time=time, weekdays=weekdays, alarmMode=0, triggerMode=0, frequency=0, volume=0 if volume in (0, "0") else 1)
 
     def show_equalizer(self, number, audioMode=False, backgroundMode=False, streamMode=False):
         self.unsupported("the music equalizer mode")

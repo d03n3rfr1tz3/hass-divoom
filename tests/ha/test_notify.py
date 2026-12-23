@@ -178,7 +178,16 @@ def test_send_message_visualization_mode_splits_color_and_calls_show_visualizati
 @pytest.mark.parametrize(
     ("weather_value", "expected_weathernum"),
     [
+        ("sunny", 1),
+        ("clear-night", 10),
+        ("partlycloudy", 2),
+        ("cloudy", 4),
+        ("windy", 3),
         ("rainy", 6),
+        ("lightning", 7),
+        ("lightning-rainy", 7),
+        ("snowy", 8),
+        ("fog", 9),
         ("unknown-condition", None),
         (2.6, 3),
         (7, 7),
