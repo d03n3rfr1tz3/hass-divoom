@@ -286,7 +286,9 @@ class Divoom:
                 conn += bytearray.fromhex(self.mac.replace(':', ''))
                 self.socket.sendall(bytes(conn))
 
-                while (response := self.socket.recv(1024)) and not response.endswith(b"\x96"): pass
+                # A device that keeps sending would hold this loop forever.
+                deadline = time.monotonic() + 3
+                while time.monotonic() < deadline and (response := self.socket.recv(1024)) and not response.endswith(b"\x96"): pass
 
             self.socket.shutdown(socket.SHUT_RDWR)
         except Exception:
