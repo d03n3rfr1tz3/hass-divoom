@@ -388,9 +388,12 @@ def test_disconnect_host_mode_waits_for_the_proxy_confirmation():
     assert device.socket is None
 
 
-def test_disconnect_host_mode_gives_up_when_the_device_never_stops_sending():
+def test_disconnect_host_mode_gives_up_when_the_device_never_stops_sending(monkeypatch):
     """The proxy can miss the disconnect while the device keeps sending, so
     waiting for the confirmation has to end by itself."""
+    clock = time.monotonic
+    monkeypatch.setattr(divoom_module.time, "monotonic", lambda: clock() * 10)
+
     device = Pixoo(host="10.0.0.5", mac="11:22:33:44:55:66")
     server_sock, client_sock = socket.socketpair()
     client_sock.settimeout(3)
